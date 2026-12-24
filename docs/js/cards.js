@@ -27,14 +27,14 @@ const pick = (a, r) => a[Math.floor(r() * a.length) % a.length];
 const lc = s => s.toLowerCase();
 export function buildCards(C, custom = []) {
   CTX = C.context || null; RULES = C.rules || null; WORDS = C.words;
-  const M = new Map(), add = (id, o) => M.set(id, { id, ...o });
+  const M = new Map(), add = (id, o) => M.set(id, { id, ...o, ...(o.solo && (o.kind === 'conj' || ((o.kind === 'aux' || o.kind === 'pp') && !o.irr)) ? { quiet: 1 } : {}) });
   for (const w of C.words) {
-    const b = { w, level: w.level, rank: w.rank }, k = 'w:' + w.id + ':';
+    const b = { w, level: w.level, rank: w.rank, ...(w.verb && CTX && !CTX.verbs[w.id] ? { solo: 1 } : {}) }, k = 'w:' + w.id + ':';
     add(k + 'mean', { ...b, kind: 'mean', cat: 'words', fam: 'mean', pats: [] });
     add(k + 'prod', { ...b, kind: 'prod', cat: 'words', fam: 'prod', pats: [] });
     if (w.noun) {
       const n = w.noun, P = n.pat.filter(p => p !== 'art-lo-gli');
-      add(k + 'plural', { ...b, kind: 'plural', cat: 'forms', fam: P.length ? 'plural-irr' : 'plural', irr: P.length > 0, pats: P.length ? P : ['pl-regular'], type: 'plurals' });
+      if (!n.noPl) add(k + 'plural', { ...b, kind: 'plural', cat: 'forms', fam: P.length ? 'plural-irr' : 'plural', irr: P.length > 0, pats: P.length ? P : ['pl-regular'], type: 'plurals' });
       const hidden = /e$/.test(w.it) || (/a$/.test(w.it) && n.g !== 'f') || (/o$/.test(w.it) && n.g === 'f') || /[^oa]$/.test(w.it);
       if (hidden || n.pat.includes('art-lo-gli')) add(k + 'art', { ...b, kind: 'art', cat: 'forms', fam: 'art', irr: hidden, pats: [...(n.pat.includes('art-lo-gli') ? ['art-lo-gli'] : []), ...(hidden ? ['gender'] : [])], type: 'articles' });
     }
@@ -46,8 +46,8 @@ export function buildCards(C, custom = []) {
     }
     if (w.verb) {
       const v = w.verb;
-      add(k + 'aux', { ...b, kind: 'aux', cat: 'forms', fam: 'aux', irr: v.aux !== 'avere', pats: ['aux'], type: 'auxiliaries' });
-      add(k + 'pp', { ...b, kind: 'pp', cat: 'forms', fam: v.ppIrr ? 'pp-irr' : 'pp', irr: !!v.ppIrr, pats: [v.ppIrr ? 'v-participle' : 'reg', 'aux'], type: 'participles' });
+      if (!v.refl) add(k + 'aux', { ...b, kind: 'aux', cat: 'forms', fam: 'aux', irr: v.aux !== 'avere', pats: ['aux'], type: 'auxiliaries' });
+      if (!v.refl) add(k + 'pp', { ...b, kind: 'pp', cat: 'forms', fam: v.ppIrr ? 'pp-irr' : 'pp', irr: !!v.ppIrr, pats: [v.ppIrr ? 'v-participle' : 'reg', 'aux'], type: 'participles' });
       v.preps.forEach((p, i) => add(k + 'prep' + i, { ...b, kind: 'prep', i, cat: 'forms', fam: 'prep', irr: false, pats: ['preps'], type: 'prepositions' }));
       if (CTX?.verbs[w.id]) for (const t of LADDER) add(k + 'use:' + t, { ...b, kind: 'use', tense: t, cat: 'forms', fam: 'use', irr: true, pats: ['use-' + t], type: 'tense choice' });
       for (const t in v.conj) if (v.conj[t]) {
@@ -101,7 +101,7 @@ export function tableEx(w, T, blanks) {
   return { mode: 'table', ask: cap(NAME[T]), q: w.it, sub: w.en[0], cells: r.row.map((f, i) => ({ p: PERS[i], f, alt: r.alt[i], irr: r.irr.includes(i), blank: blanks.includes(i) })), answers: r.row, why: T === 'passatoProssimo' ? (w.verb.auxNote || RULES?.aux[w.verb.aux === 'essere' ? 'essere' : 'avere']) : irr || tenseWhy(w.verb, T, 0, false, w.it), dx: { k: 'table', w, T } };
 }
 const LET = 'a-zA-ZàèéìòùÀÈÉÌÒÙ';
-const hide = (s, f) => s.replace(new RegExp(`(^|[^${LET}])(${f})(?=[^${LET}]|$)`, 'i'), '$1___'), has = (s, f) => hide(s, f) !== s;
+const hide = (s, f) => s.replace(new RegExp(`(^|[^${LET}])(${f})(?=[^${LET}]|$)`, 'gi'), '$1___'), has = (s, f) => hide(s, f) !== s;
 export function exercise(card, n = 0, rnd = Math.random, seen = {}, rec = null) {
   const { w, kind } = card; let v = w?.verb, say;
   if (kind === 'use') return whenEx(w, card.tense, sentence(CTX, w, card.tense, seen, rnd));
@@ -109,7 +109,7 @@ export function exercise(card, n = 0, rnd = Math.random, seen = {}, rec = null) 
   if (kind === 'mean') {
     const base = { q: w.it, big: true, say: withArticle(w), ex: w.ex };
     if (meanStep(rec) === 1) { // step 1: pick the meaning
-      const P = WORDS.filter(x => x !== w && x.pos === w.pos && !x.en.some(e => w.en.includes(e))), F = P.length >= 3 ? P : WORDS.filter(x => x !== w), o = new Set([w.en[0]]); for (let g = 0; o.size < 4 && g < 60; g++) o.add(pick(F, rnd).en[0]);
+      const P = WORDS.filter(x => x !== w && x.pos === w.pos && !x.en.some(e => w.en.includes(e)) && !w.syn?.includes(x.it) && !x.syn?.includes(w.it)), F = P.length >= 3 ? P : WORDS.filter(x => x !== w), o = new Set([w.en[0]]); for (let g = 0; o.size < 4 && g < 60; g++) o.add(pick(F, rnd).en[0]);
       return { ...base, mode: 'choice', ask: 'What does it mean?', opts: [...o].map(x => [x, rnd()]).sort((a, b) => a[1] - b[1]).map(x => x[0]), enOpts: true, answers: [w.en[0]], shown: withArticle(w), why: w.false || w.note || '', info: w.en.length > 1 ? `It can mean: ${w.en.join('; ')}.` : '', dx: { k: 'mean', w } };
     }
     return { ...base, mode: 'reveal', ask: `What does ${w.it} mean here?`, q: w.ex.it, big: false, model: w.en.join('; '), shown: withArticle(w), extra: w.false || w.note };
@@ -119,7 +119,13 @@ export function exercise(card, n = 0, rnd = Math.random, seen = {}, rec = null) 
     if (at === 5 && rec.s >= 30 && n % 2 && !/["“”:]|[.?!] /.test(w.ex.it) && w.ex.it.split(' ').length > 3) return { ...grammarExercise({ id: 'x' }, { id: w.id, t: 'build', q: w.ex.en, a: [w.ex.it.replace(/[.!?]$/, '')], extra: [pick(WORDS.filter(x => x !== w && !w.ex.it.toLowerCase().includes(x.it)), rnd).it], why }, rnd), gkey: null, dx: null };
     if (at === 5 && x2) return { mode: 'type', ask: 'Complete the harder sentence', q: x2.q, sub: x2.en, answers: [x2.f], alt: x2.f === w.it ? w.also || [] : [], say: x2.it, why, info, dx };
     if (at >= 4 && has(w.ex.it, w.it)) return { mode: 'type', ask: 'Complete the sentence', q: hide(w.ex.it, w.it), sub: w.ex.en, answers: [w.it], alt: new RegExp(`'${w.it}`, 'i').test(w.ex.it) ? [] : w.also || [], say: w.ex.it, why, info, dx };
-    const a = w.noun ? [withArticle(w), ...(w.also || []), ...(w.noun.common ? ['la ' + w.it] : [])] : [w.it, ...(w.also || [])];
+    const inf = at >= 4 && !w.verb && [w.noun?.pl, w.noun?.fem, ...(w.adj?.f || [])].find(f => f && has(w.ex.it, f)); // the example uses the plural or the feminine
+    if (inf) return { mode: 'type', ask: 'Complete the sentence', q: hide(w.ex.it, inf), sub: w.ex.en, answers: [inf], siblings: [w.it, w.noun?.pl, ...(w.adj?.f || [])].filter(f => f && f !== inf), say: w.ex.it, why, info, dx };
+    if (at >= 4 && w.verb) { // the example uses some form of the verb: that form is the answer
+      const F = [...new Set([...Object.values(w.verb.conj).flat(), w.verb.pp, ...['a', 'i', 'e'].map(e => w.verb.pp.slice(0, -1) + e), w.verb.ger])].filter(Boolean), f = F.filter(f => has(w.ex.it, f)).sort((a, b) => b.length - a.length)[0];
+      if (f) return { mode: 'type', ask: `Complete the sentence with the right form of “${w.en[0]}”`, q: hide(w.ex.it, f), sub: w.ex.en, answers: [f], siblings: [w.it, ...F].filter(x => x !== f), say: w.ex.it, why, info, dx };
+    }
+    const a = w.noun ? [withArticle(w), ...(w.also || []), ...(w.syn || []), ...(w.noun.common ? ['la ' + w.it] : [])] : [w.it, ...(w.also || []), ...(w.syn || [])];
     return { mode: 'type', ask: 'Say it in Italian', q: w.en.join('; '), en: true, sub: w.noun ? 'with the article' : '', answers: a, article: !!w.noun, say: a[0], ex: w.ex, why, dx };
   }
   if (kind === 'plural') {
@@ -131,11 +137,11 @@ export function exercise(card, n = 0, rnd = Math.random, seen = {}, rec = null) 
     return { mode: 'type', ask: 'Plural, with the article', q: withArticle(w), sub: m || w.en[0], answers: [...new Set(alts)], strictArticle: true, dx: { k: 'plural', w }, say: main, why: d.plNote || (p === 'pl-co-go' ? coGo(w.it, d.pl) : WHY[both ? 'pl-both' : p || 'pl-regular']) + (D ? ' ' + D.map(x => `${join(x.def, x.it)}: ${x.en}`).join('; ') + '.' : '') };
   }
   if (kind === 'art') {
-    const d = w.noun, pl = n % 2 === 1, f = pl ? d.pl : w.it, opts = pl ? ['i', 'gli', 'le'] : ['il', 'lo', 'la', "l'"], a = pl ? d.plDef : d.def;
+    const d = w.noun, pl = n % 2 === 1 && !d.noPl, f = pl ? d.pl : w.it, opts = pl ? ['i', 'gli', 'le'] : ['il', 'lo', 'la', "l'"], a = pl ? d.plDef : d.def;
     return { mode: 'choice', ask: 'Which article?', q: '___ ' + f, sub: d.common ? 'masculine' : w.en[0], opts, answers: [a], dx: { k: 'art', w, f, pl }, say: join(a, f), fast: 3, why: d.pat.includes('art-lo-gli') ? WHY['art-lo-gli'] : `${w.it} is ${d.g === 'f' ? 'feminine' : d.g === 'm' ? 'masculine' : 'masculine or feminine'}.` };
   }
   if (kind === 'agree') {
-    const f = w.adj.f, H = HOSTS[PEOPLE.has(w.it) ? 'people' : 'things'], h = w.adj.pat.includes('adj-co-go') ? H.filter(x => x[1] > 1) : H, [host, i, en] = h[n % h.length];
+    const f = w.adj.f, H = HOSTS[w.adj.who || PEOPLE.has(w.it) ? 'people' : 'things'], h = w.adj.pat.includes('adj-co-go') ? H.filter(x => x[1] > 1) : H, [host, i, en] = h[n % h.length];
     return { mode: 'type', ask: 'Make it agree', q: `${host} ___`, sub: `${w.it} · ${w.en[0]}`, answers: [f[i]], dx: { k: 'adj', w }, say: `${host} ${f[i]}`, why: w.adj.pat.includes('adj-co-go') ? coGo(w.it, f[2]) + ' The feminine plural always keeps the hard sound: ' + f[3] + '.' : WHY[card.pats[0]], siblings: f };
   }
   if (kind === 'comp') {
@@ -146,15 +152,15 @@ export function exercise(card, n = 0, rnd = Math.random, seen = {}, rec = null) 
   if (kind === 'aux') return { mode: 'choice', ask: 'Which auxiliary?', q: w.it, big: true, sub: w.en[0], opts: ['avere', 'essere', 'it depends'], answers: [v.aux === 'both' ? 'it depends' : v.aux], dx: { k: 'aux', w }, fast: 3, say: v.aux === 'essere' ? `sono ${v.pp}` : `ho ${v.pp}`, why: v.auxNote || (v.aux === 'essere' ? `${w.it} takes essere, so the participle agrees: sono ${v.pp}, siamo ${v.pp.slice(0, -1)}i.` : `${w.it} takes avere: ho ${v.pp}.`) };
   if (kind === 'pp') {
     const c = n % 4 !== 3 && sentence(CTX, w, 'passatoProssimo', seen, rnd); if (c) return formEx(w, 'passatoProssimo', c);
-    const i = [0, 2, 3, 1, 5, 4][n % 6], A = ['ho', 'hai', 'ha', 'abbiamo', 'avete', 'hanno'], S = ['sono', 'sei', 'è', 'siamo', 'siete', 'sono'], st = v.pp.slice(0, -1);
+    const i = v.third ? [2, 5][n % 2] : [0, 2, 3, 1, 5, 4][n % 6], A = ['ho', 'hai', 'ha', 'abbiamo', 'avete', 'hanno'], S = ['sono', 'sei', 'è', 'siamo', 'siete', 'sono'], st = v.pp.slice(0, -1);
     const E = (i < 3 ? ['o', 'a'] : ['i', 'e']).map(e => `${S[i]} ${st}${e}`), answers = v.aux === 'essere' ? E : [`${A[i]} ${v.pp}`];
-    return { mode: 'type', ask: 'Passato prossimo', q: w.it, big: true, sub: `${PERS[i]} · ${w.en[0]}`, answers, alt: v.aux === 'both' ? E : [], say: answers[0], row: rowOf(w, 'passatoProssimo', i), dx: { k: 'verb', w, T: 'passatoProssimo', i }, why: (v.ppIrr ? `Irregular participle: ${v.pp}. ` : `Participle: ${v.pp}. `) + (v.auxNote || `It takes ${v.aux}.`) };
+    return { mode: 'type', ask: 'Passato prossimo', q: w.it, big: true, sub: `${PERS[i]} · ${w.en[0]}`, answers, alt: [...(v.aux === 'both' ? E : []), ...(v.ppAlt || []).flatMap(p => answers.map(x => x.replace(st, p.slice(0, -1))))], say: answers[0], row: rowOf(w, 'passatoProssimo', i), dx: { k: 'verb', w, T: 'passatoProssimo', i }, why: (v.ppIrr ? `Irregular participle: ${v.pp}. ` : `Participle: ${v.pp}. `) + (v.auxNote || `It takes ${v.aux}.`) };
   }
   if (kind === 'prep') { const p = v.preps[card.i]; return { mode: 'type', ask: 'Which preposition?', q: p.gap, sub: p.gapEn, answers: [p.p], dx: { k: 'prep', w, p: p.p }, say: p.gap.replace('___', p.p), why: /\(/.test(p.en) ? p.en[0].toUpperCase() + p.en.slice(1) + '.' : `${w.it} ${p.p}: ${p.en}.` }; }
   if (kind === 'conj') {
     const c = LADDER.includes(card.tense) && n % 4 !== 3 && sentence(CTX, w, card.tense, seen, rnd); if (c) return formEx(w, card.tense, c);
     const t = card.tense, row = v.conj[t], imp = t === 'imperativo', irr = v.irr[t] || [], P = imp ? IMP : PERS;
-    let pool = row.map((_, i) => i).filter(i => !(imp && i === 4)); const bad = pool.filter(i => irr.includes(i)); if (bad.length && n % 4 !== 3) pool = bad;
+    let pool = row.map((_, i) => i).filter(i => !(imp && i === 4) && (!v.third || i === 2 || i === 5)); const bad = pool.filter(i => irr.includes(i)); if (bad.length && n % 4 !== 3) pool = bad;
     const i = pool[n % pool.length], alt = v.alt?.[t]?.[i] || [], pre = t.startsWith('cong') ? (t === 'congPresente' ? 'che ' : 'se / che ') : '';
     return { mode: 'type', ask: TENSE[t][0].toUpperCase() + TENSE[t].slice(1), q: w.it, big: true, sub: `${pre}${P[i]} · ${w.en[0]}`, answers: [row[i], ...alt], siblings: Object.values(v.conj).flat().filter(x => x && x !== row[i]), say: row[i], why: tenseWhy(v, t, i, irr.includes(i), w.it), row: { P: P.slice(0, row.length), row, irr, i, T: t, w }, dx: { k: 'verb', w, T: t, i } };
   }

@@ -17,9 +17,14 @@ export function status(cards, recs, now, { secs = 900, pace = PACE0, lastDay = n
   const ahead = [], due = { words: [], forms: [], grammar: [], talk: [] }, fresh = { words: [], forms: [], grammar: [], talk: [] };
   for (const c of cards.values()) {
     const r = recs.get(c.id);
+    if (c.quiet && !r) continue; // forms you only meet if you go looking for them
     if (!r || r.state === 0) {
       if (c.kind === 'prod' && !(recs.get(`w:${c.w.id}:mean`)?.state === 2)) continue; // recognise a word before recalling it
-      if (open && c.w?.verb && c.cat === 'forms' && !open.has(c.w.id)) continue; // new verb forms come one verb at a time
+      if (c.cat === 'forms' && c.w && !c.w.verb && LV[c.level] >= 2 && !recs.get(`w:${c.w.id}:mean`)?.state) continue; // meet a harder word before its forms
+      if (open && c.w?.verb && c.cat === 'forms' && !open.has(c.w.id)) { // new verb forms come one verb at a time
+        // Verbs outside the ladder: just what can't be guessed, once you know the word.
+        if (!c.solo || recs.get(`w:${c.w.id}:mean`)?.state !== 2) continue;
+      }
       fresh[c.cat].push(c);
     }
     else if (r.due <= now) due[c.cat].push({ c, r, p: recall(r, now) });
