@@ -1,0 +1,19 @@
+{"id":"ci-ne","order":30,"level":"B1","title":"Ci and ne","it":"Ci e ne",
+"intro":["Ci replaces a place (there) or a phrase with a, in or su: *Penso a te → Ci penso*. It also turns up in fixed verbs: *ci vuole, ci metto, ci tengo*.","Ne replaces a phrase with di or da, or a quantity: *Parlo di lavoro → Ne parlo*. *Ho tre figli → Ne ho tre*.","With a number or amount, ne is required. English lets you say 'I have two'; Italian needs *Ne ho due*.","In the past tense, ne standing for a quantity makes the participle agree: *Quante mele hai mangiato? Ne ho mangiate due*."],
+"table":{"it":[1, 2],"head":["You want to replace","Use","Example"],"rows":[["a place","ci","Vai a Roma? Sì, ci vado."],["a + thing (pensare a, credere a)","ci","Non ci credo."],["su / in + thing (contare su)","ci","Ci conto."],["di + thing (parlare di, avere bisogno di)","ne","Ne ho bisogno."],["a quantity","ne","Ne vorrei due."],["time needed","ci vuole / ci vogliono","Ci vogliono due ore."]]},
+"examples":[{"it":"Ci metto dieci minuti ad arrivare.","en":"It takes me ten minutes to get there."},{"it":"Che ne pensi?","en":"What do you think about it?"},{"it":"Non ne posso più!","en":"I can't take it any more!"}],
+"mistakes":[{"bad":"Quanti figli hai? Ho due.","good":"Ne ho due.","why":"A quantity on its own needs ne."},{"bad":"Penso di te sempre.","good":"Ti penso sempre. / Penso sempre a te.","why":"pensare a = have on your mind; pensare di = have an opinion of."},{"bad":"Prende due ore.","good":"Ci vogliono due ore.","why":"'It takes' with time is ci vuole or ci vogliono."}],
+"ex":[
+{"id":"1","t":"gap","q":"Quanti caffè bevi? ___ bevo tre al giorno.","a":["Ne"],"en":"How many coffees do you drink? I drink three a day.","why":"A quantity on its own needs ne."},
+{"id":"2","t":"gap","q":"Vai spesso in palestra? No, non ___ vado mai.","a":["ci"],"en":"Do you often go to the gym? No, I never go.","why":"ci replaces the place."},
+{"id":"3","t":"en2it","q":"What do you think about it? (informal)","a":["Che ne pensi","Cosa ne pensi","Che cosa ne pensi","Tu che ne pensi","Tu cosa ne pensi","Che ne dici"],"why":"pensare di qualcosa: ne replaces di + thing."},
+{"id":"4","t":"en2it","q":"I'll think about it.","a":["Ci penso","Ci penserò","Ci penso su","Ci penserò su"],"why":"pensare a qualcosa: ci replaces a + thing."},
+{"id":"5","t":"transform","q":"Ho bisogno di aiuto.","task":"Replace \"di aiuto\" with a pronoun","a":["Ne ho bisogno"],"why":"avere bisogno di, so ne."},
+{"id":"6","t":"transform","q":"Credo ai fantasmi.","task":"Replace \"ai fantasmi\" with a pronoun","a":["Ci credo"],"why":"credere a + thing, so ci."},
+{"id":"7","t":"gap","q":"___ due ore per arrivare a Napoli. (it takes)","a":["Ci vogliono"],"en":"It takes two hours to get to Naples.","why":"Plural time, plural verb: ci vogliono due ore, but ci vuole un'ora."},
+{"id":"8","t":"build","q":"I can't take it any more.","a":["Non ne posso più"],"extra":["ci","mai"],"why":"Fixed phrase: non poterne più."},
+{"id":"9","t":"gap","q":"Quante foto hai fatto? Ne ho ___ tante. (fare)","a":["fatte"],"en":"How many photos did you take? I took lots.","why":"With ne as a quantity, the participle agrees: foto is feminine plural."},
+{"id":"10","t":"choice","q":"Quanto tempo ___ metti a prepararti?","opts":["ci","ne","lo"],"a":["ci"],"en":"How long do you take to get ready?","why":"metterci = take (time), for a person."},
+{"id":"11","t":"listen","a":["Non ci credo, ne sei sicuro?"],"en":"I don't believe it, are you sure (of it)?","why":"credere a gives ci; essere sicuro di gives ne."},
+{"id":"12","t":"en2it","q":"I have two (of them).","a":["Ne ho due"],"why":"Italian can't leave the 'of them' out."}
+]}

@@ -1,0 +1,19 @@
+{"id":"congiuntivo-presente","order":40,"level":"B2","title":"Present subjunctive","it":"Il congiuntivo presente",
+"intro":["Use it after che when the first part gives an opinion, a wish, a doubt, a feeling or a necessity: *Penso che sia tardi*. Facts and certainty keep the indicative: *So che è tardi*.","It needs two different subjects. With the same subject, use di + infinitive: *Penso di partire* (I think I'll leave), but *Penso che lui parta*.","The three singular persons are identical, so add the pronoun when it is unclear: *Vuole che io venga*.","These always trigger it: *prima che, benché, affinché, a meno che non, purché, nonostante*."],
+"table":{"it":[1, 2, 3, 4, 5],"head":["","parlare","prendere","capire","essere","avere"],"rows":[["io / tu / lui","parli","prenda","capisca","sia","abbia"],["noi","parliamo","prendiamo","capiamo","siamo","abbiamo"],["voi","parliate","prendiate","capiate","siate","abbiate"],["loro","parlino","prendano","capiscano","siano","abbiano"]]},
+"examples":[{"it":"Credo che abbia ragione lei.","en":"I think she's right."},{"it":"Bisogna che tu glielo dica.","en":"You need to tell him."},{"it":"Benché sia stanca, esce lo stesso.","en":"Although she's tired, she's going out anyway."}],
+"mistakes":[{"bad":"Penso che è vero.","good":"Penso che sia vero.","why":"Opinion with penso che takes the subjunctive. You will hear the indicative in casual speech."},{"bad":"Voglio che tu vieni.","good":"Voglio che tu venga.","why":"volere che always takes the subjunctive."},{"bad":"Penso che io vada.","good":"Penso di andare.","why":"Same subject: di + infinitive."}],
+"ex":[
+{"id":"1","t":"gap","q":"Penso che Luca ___ ragione. (avere)","a":["abbia"],"en":"I think Luca is right.","why":"Opinion with penso che: subjunctive."},
+{"id":"2","t":"gap","q":"Voglio che tu ___ con noi. (venire)","a":["venga"],"en":"I want you to come with us.","why":"volere che + subjunctive; vengo gives venga."},
+{"id":"3","t":"transform","q":"È tardi.","task":"Start with \"Credo che\"","a":["Credo che sia tardi"],"why":"è becomes sia."},
+{"id":"4","t":"transform","q":"Non lo sanno.","task":"Start with \"Ho paura che\"","a":["Ho paura che non lo sappiano"],"why":"Fear triggers the subjunctive: sanno becomes sappiano."},
+{"id":"5","t":"en2it","q":"I hope you're well. (informal, one person)","a":["Spero che tu stia bene","Spero che stia bene","Spero tu stia bene"],"why":"sperare che + subjunctive; stare gives stia."},
+{"id":"6","t":"en2it","q":"I think I'll leave tomorrow.","a":["Penso di partire domani","Credo di partire domani","Penso che partirò domani","Penso di andarmene domani","Penso di andare via domani"],"why":"Same subject on both sides: di + infinitive."},
+{"id":"7","t":"choice","q":"So che Marta ___ a Milano.","opts":["abiti","abita"],"a":["abita"],"en":"I know that Marta lives in Milan.","why":"So che states a fact: indicative."},
+{"id":"8","t":"build","q":"It's possible that they'll arrive late.","a":["È possibile che arrivino in ritardo"],"extra":["arrivano","tardi"],"why":"è possibile che + subjunctive; -are verbs end in -ino."},
+{"id":"9","t":"gap","q":"Chiamalo prima che ___. (uscire, lui)","a":["esca"],"en":"Call him before he goes out.","why":"prima che always takes the subjunctive; esco gives esca."},
+{"id":"10","t":"listen","a":["Bisogna che tu faccia presto"],"en":"You need to be quick.","why":"bisogna che + subjunctive."},
+{"id":"11","t":"gap","q":"Benché ___ stanchi, continuano a lavorare. (essere)","a":["siano"],"en":"Although they're tired, they keep working.","why":"benché always takes the subjunctive."},
+{"id":"12","t":"en2it","q":"Do you want me to do it? (informal)","a":["Vuoi che lo faccia","Vuoi che lo faccia io","Vuoi che io lo faccia"],"why":"English 'want me to' becomes volere che + subjunctive."}
+]}

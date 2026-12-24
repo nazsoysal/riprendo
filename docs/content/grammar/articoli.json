@@ -1,0 +1,19 @@
+{"id":"articoli","order":10,"level":"A1","title":"Articles","it":"Gli articoli",
+"intro":["The article depends on gender, number and the first sound of the next word, not on the noun itself: *lo zaino*, but *il mio zaino*.","Italian uses the definite article where English often drops it: general statements (*Il caffè fa male*), abstract nouns (*La pazienza serve*) and possessives (*la mia casa*).","Drop it with a single, unmodified family member: *mia madre*, but *le mie sorelle*, *la mia sorella maggiore*."],
+"table":{"it":[1, 2, 3],"head":["Before","Singular","Plural","A / an"],"rows":[["most consonants, m.","il libro","i libri","un libro"],["s + consonant, z, gn, ps, y","lo studente","gli studenti","uno studente"],["vowel, m.","l'amico","gli amici","un amico"],["consonant, f.","la casa","le case","una casa"],["vowel, f.","l'idea","le idee","un'idea"]]},
+"examples":[{"it":"Lo zaino è pesante, ma il mio zaino vecchio era peggio.","en":"The backpack is heavy, but my old backpack was worse."},{"it":"La gente non ha più tempo.","en":"People don't have time any more."},{"it":"Mia sorella adora i gatti.","en":"My sister loves cats."}],
+"mistakes":[{"bad":"Mi piace musica.","good":"Mi piace la musica.","why":"General likes need the article."},{"bad":"La mia madre è inglese.","good":"Mia madre è inglese.","why":"No article with a single, unmodified family member."},{"bad":"un'amico","good":"un amico","why":"The apostrophe is only for feminine: un'amica."}],
+"ex":[
+{"id":"1","t":"gap","q":"Ho dimenticato ___ zaino a casa.","a":["lo"],"en":"I forgot the backpack at home.","why":"z takes lo."},
+{"id":"2","t":"gap","q":"___ studenti aspettano fuori.","a":["Gli"],"en":"The students are waiting outside.","why":"The plural of lo is gli."},
+{"id":"3","t":"en2it","q":"I like music.","a":["Mi piace la musica","A me piace la musica"],"why":"General likes need the article: la musica."},
+{"id":"4","t":"en2it","q":"My mother is at home.","a":["Mia madre è a casa","Mia mamma è a casa","La mia mamma è a casa","Mia madre sta a casa"],"why":"mia madre takes no article. Affectionate mamma can go either way."},
+{"id":"5","t":"transform","q":"L'amico di Paola","task":"Make it plural","a":["Gli amici di Paola"],"why":"l' before a masculine vowel becomes gli."},
+{"id":"6","t":"transform","q":"Il problema","task":"Make it plural","a":["I problemi"],"why":"Nouns in -ma from Greek are masculine, with plurals in -i."},
+{"id":"7","t":"gap","q":"È ___ idea fantastica!","a":["un'"],"en":"It's a fantastic idea!","why":"Feminine before a vowel: un' with an apostrophe."},
+{"id":"8","t":"build","q":"My sisters live in the city.","a":["Le mie sorelle vivono in città"],"extra":["Mie","la"],"why":"Plural family members do take the article: le mie sorelle."},
+{"id":"9","t":"gap","q":"Lavora con ___ psicologo molto bravo.","a":["uno"],"en":"She works with a very good psychologist.","why":"ps takes uno and lo."},
+{"id":"10","t":"listen","a":["Gli occhiali sono sul tavolo"],"en":"The glasses are on the table.","why":"gli before a masculine plural starting with a vowel."},
+{"id":"11","t":"choice","q":"___ mio zaino è nuovo.","opts":["Lo","Il","L'"],"a":["Il"],"en":"My backpack is new.","why":"The next word is mio, so it is il, not lo."},
+{"id":"12","t":"en2it","q":"Children need patience.","a":["I bambini hanno bisogno di pazienza","I bambini richiedono pazienza","Ai bambini serve pazienza","Ai bambini serve la pazienza"],"why":"General statement: i bambini. After di, an uncounted noun drops its article."}
+]}
