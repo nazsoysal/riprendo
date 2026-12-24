@@ -1,0 +1,28 @@
+# Sources and licences
+
+| What | Source | Licence | How it is used |
+|---|---|---|---|
+| Word forms, gender, participles, conjugations, pronunciation | Wiktionary, extracted by [Kaikki.org](https://kaikki.org/dictionary/Italian/) | CC BY-SA 4.0 / GFDL | Every inflected form in `docs/content/words.json`. Stress marks inside words are removed, as in normal Italian spelling. |
+| Example sentences and translations | [Tatoeba](https://tatoeba.org) contributors | CC BY 2.0 FR | Chosen one by one. Each entry keeps its number: `tatoeba:3006253` is https://tatoeba.org/sentences/show/3006253 |
+| Word frequency | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave, from OpenSubtitles 2018 | CC BY-SA 4.0 (content) | `rank`, which helps decide what comes up first |
+| Scheduling | [ts-fsrs 6.0.1](https://github.com/open-spaced-repetition/ts-fsrs), FSRS-6 | MIT | `docs/vendor/ts-fsrs.umd.js`, unmodified |
+
+Used only to check the data, not included in the app:
+
+| What | Licence | Use |
+|---|---|---|
+| [UniMorph Italian](https://github.com/unimorph/ita) | CC BY-SA 3.0 | Verb forms. Partly derived from Wiktionary, so not fully independent. |
+| [Morph-it! 0.48](https://docs.sslmit.unibo.it/doku.php?id=resources:morph-it) (Zanchetta and Baroni) | CC BY-SA 2.0 and LGPL | Independent check of verbs, plurals, genders and adjectives |
+
+## Written for this app, not from a dataset
+- English meanings (short versions, checked against Wiktionary's), CEFR levels, topics, usage notes, false friends, confusable pairs, and which auxiliary and preposition each verb takes.
+- All grammar explanations and exercises, and all phrases. They were written by Claude, an AI model, and no native speaker has reviewed them.
+- Which other tenses also work in each verb sentence (`pipeline/curated/also.txt`). Judged by Claude, not a native speaker.
+- The rules and mix-up explanations in `docs/content/rules.json`. Also written by Claude and not reviewed by a native speaker.
+- 76 of the 525 practice sentences in `docs/content/context.json` (73 for verbs, 3 for words), marked `"src":"app"`. The other 449 are from Tatoeba.
+- Two example sentences, for *eventualmente* and *anzi*, marked `"src":"app"`. Tatoeba had nothing suitable.
+
+## Considered and not used
+- **[KELLY Italian list](https://ssharoff.github.io/kelly/)**, which has CEFR levels. Its licence (CC BY-NC-SA 2.0) bans commercial use and can't be mixed with ShareAlike data from Wiktionary. The CEFR levels here are therefore judgements, not from an official list.
+
+The combined word data is shared under CC BY-SA 4.0. Fonts (Bodoni 72, Avenir Next) come with iOS and are not bundled.
