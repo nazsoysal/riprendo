@@ -1,0 +1,116 @@
+{
+ "tenses": {
+  "presente": {
+   "use": "Use the present for what is true now, what usually happens, and with *da* for something that started earlier and is still going on.",
+   "build": {
+    "are": "-are verbs take *-o, -i, -a, -iamo, -ate, -ano*.",
+    "ere": "-ere verbs take *-o, -i, -e, -iamo, -ete, -ono*.",
+    "ire": "-ire verbs take *-o, -i, -e, -iamo, -ite, -ono*."
+   },
+   "isc": "It also adds *-isc-* before the ending, except for *noi* and *voi*.",
+   "irr": "This one is irregular, so learn the row as a whole. *noi* and *voi* are usually the most regular."
+  },
+  "passatoProssimo": {
+   "use": "Use the passato prossimo for a finished event: it happened, and it's done.",
+   "build": "The present of *avere* or *essere* plus the participle: *-ato, -uto, -ito*, or an irregular one. With *essere* the participle agrees with the subject."
+  },
+  "imperfetto": {
+   "use": "Use the imperfetto for the background of the past: how things were, what was going on, what used to happen.",
+   "build": "Take off *-re* and add *-vo, -vi, -va, -vamo, -vate, -vano*. It is nearly always regular.",
+   "irr": "The stem is irregular, but the endings are the usual ones: *-vo, -vi, -va, -vamo, -vate, -vano*. Only *essere* goes its own way: *ero, eri, era*."
+  },
+  "futuro": {
+   "use": "Use the future for what will happen, and for guesses about now (*sarà tardi* = it's probably late).",
+   "build": "The infinitive without its final *-e*, plus *-ò, -ai, -à, -emo, -ete, -anno*. -are verbs change *a* to *e*: *parlerò*.",
+   "irr": "The stem is irregular, but the endings never are: *-ò, -ai, -à, -emo, -ete, -anno*. The conditional uses the same stem."
+  },
+  "condizionale": {
+   "use": "Use the conditional for what would happen, polite requests and advice.",
+   "build": "The same stem as the future, plus *-ei, -esti, -ebbe, -emmo, -este, -ebbero*.",
+   "irr": "It borrows the irregular stem of the future. The endings never change: *-ei, -esti, -ebbe, -emmo, -este, -ebbero*."
+  },
+  "congPresente": {
+   "use": "Use the present subjunctive after *che* when the first part is an opinion, a wish, a doubt, a feeling or a need, and it is in the present.",
+   "build": {
+    "are": "-are verbs take *-i, -i, -i, -iamo, -iate, -ino*.",
+    "ere": "-ere verbs take *-a, -a, -a, -iamo, -iate, -ano*.",
+    "ire": "-ire verbs take *-a, -a, -a, -iamo, -iate, -ano*."
+   },
+   "isc": "It also adds *-isc-* before the ending, except for *noi* and *voi*.",
+   "irr": "It is built on the *io* form of the present where it can be: *vengo, venga*. Five verbs ignore that and have their own stem: *sia, abbia, sappia, dia, stia*. *Dovere* gives *debba*. The three singular forms are always identical."
+  },
+  "congImperfetto": {
+   "use": "Use the imperfect subjunctive after *che* when the first part is in the past or the conditional, and after *se* for something imaginary.",
+   "build": "Take off *-re* and add *-ssi, -ssi, -sse, -ssimo, -ste, -ssero*.",
+   "irr": "The stem is irregular, but the endings are the usual ones: *-ssi, -ssi, -sse, -ssimo, -ste, -ssero*."
+  },
+  "passatoRemoto": {
+   "use": "The passato remoto tells finished events in books and history. In speech you mostly hear it in Tuscany and the south.",
+   "build": "Regular endings are *-ai, -ei, -ii* for *io*. Irregular verbs change only for *io*, *lui / lei* and *loro*."
+  },
+  "imperativo": {
+   "use": "The imperative gives an order, an instruction or an invitation.",
+   "build": "For *tu*, -are verbs end in *-a* and the others in *-i*. The *Lei* form is the present subjunctive."
+  }
+ },
+ "pairs": {
+  "congPresente|presente": "Both are about now. Facts keep the present: *So che è tardi*. Opinions, wishes, doubts and needs take the subjunctive: *Penso che sia tardi*.",
+  "congImperfetto|congPresente": "Look at the verb before *che*. If it is in the present, use the present subjunctive: *Voglio che tu venga*. If it is in the past or conditional, use the imperfect subjunctive: *Volevo che tu venissi*.",
+  "congImperfetto|imperfetto": "The imperfetto states what was true: *Sapevo che era tardi*. After a past opinion or wish, or an imaginary *se*, use the imperfect subjunctive: *Pensavo che fosse tardi*.",
+  "condizionale|congImperfetto": "In an imaginary *if* sentence each half has its own form. The *se* half takes the imperfect subjunctive and the result takes the conditional: *Se avessi tempo, verrei*. Never put the conditional straight after that *se*.",
+  "condizionale|futuro": "*Will* is the future: *verrò*. *Would* is the conditional: *verrei*. They share a stem, so listen to the ending. For *noi* one letter decides it: *verremo* is will, *verremmo* is would.",
+  "imperfetto|passatoProssimo": "Ask whether it's a finished event or the background. An event that happened and ended is passato prossimo: *Ieri sono uscito*. A habit, a state or something in progress is imperfetto: *Uscivo ogni sera*.",
+  "passatoProssimo|presente": "The passato prossimo is over; the present is still true or still going on. With *da*, Italian uses the present where English says *have been*: *Aspetto da un'ora*.",
+  "imperfetto|presente": "Same kind of action, different time. The present is how things are; the imperfetto is how things were or used to be.",
+  "condizionale|imperfetto": "English *would* has two jobs. For a past habit (every summer we would go) use the imperfetto: *andavamo*. For something imagined use the conditional: *andremmo*.",
+  "futuro|presente": "The present is now; the future is what will happen. In speech Italians often use the present for a close plan (*Parto domani*), but *will* in these sentences asks for the future.",
+  "congPresente|futuro": "If the main verb states what will happen, use the future. After a wish or an opinion with *che*, use the subjunctive, even when it is about tomorrow: *Spero che venga domani*.",
+  "condizionale|passatoProssimo": "The passato prossimo really happened. The conditional is only imagined, or asks politely.",
+  "passatoProssimo|passatoRemoto": "Both tell a finished event. In conversation use the passato prossimo; the passato remoto is mostly for books and history.",
+  "imperfetto|passatoRemoto": "The passato remoto is a finished event; the imperfetto is the background around it.",
+  "congImperfetto|passatoRemoto": "They look alike for *tu* and *voi* (*-sti, -ste*). The passato remoto states an event; the imperfect subjunctive follows *che* or *se*.",
+  "congPresente|imperativo": "The *Lei* and *Loro* commands borrow the subjunctive, but *tu* and *voi* have their own forms."
+ },
+ "cues": {
+  "now": "It is simply true, or happening, now.",
+  "habit": "It happens regularly.",
+  "since": "It started earlier and is still true, so Italian uses the present with *da*.",
+  "event": "It is one finished event.",
+  "span": "The length of time is closed: it is over.",
+  "pasthabit": "It used to happen again and again.",
+  "state": "It describes how things were, not an event.",
+  "whilst": "It was in progress when something else happened, or at that moment.",
+  "reported": "It gives what someone said, knew or asked about at the time.",
+  "plan": "It says what will happen.",
+  "polite": "It is a polite request or offer.",
+  "would": "It is imagined: what someone would do or how it would be.",
+  "iftail": "It is the result half of an imaginary *if* sentence.",
+  "advice": "It gives advice: should, or had better.",
+  "opinion": "The first part is an opinion or a guess in the present, followed by *che*.",
+  "want": "The first part says what someone wants, expects or suggests now, followed by *che*.",
+  "hope": "The first part is a hope, followed by *che*.",
+  "need": "The first part says what is needed, followed by *che*.",
+  "before": "*prima che* always takes the subjunctive.",
+  "who": "It describes someone or something wanted, not a particular one that is known to exist.",
+  "feel": "The first part is a feeling or a judgement, followed by *che*.",
+  "pastwant": "The first part says what someone wanted or expected in the past, followed by *che*.",
+  "pastopinion": "The first part is an opinion, a fear or a doubt in the past, followed by *che*.",
+  "ifhyp": "It is the *if* half of something imagined.",
+  "asif": "*come se* always describes something imagined.",
+  "wish": "The first part is a wish in the conditional (*vorrei*, *sarebbe meglio*), followed by *che*.",
+  "beforepast": "*prima che* takes the subjunctive, and the story is in the past.",
+  "sothat": "*perché* meaning *so that* takes the subjunctive, and the story is in the past."
+ },
+ "aux": {
+  "essere": "Use *essere* with verbs of moving, staying, becoming or happening, and with reflexives. The participle then agrees: *siamo andati*.",
+  "avere": "Use *avere* when the verb acts on something, and with most other verbs: *ho mangiato*, *ho dormito*. The participle stays in *-o*."
+ },
+ "preps": {
+  "a": "Verbs of starting, managing, moving, learning and helping take *a*: *cominciare a, riuscire a, andare a, provare a*.",
+  "di": "Verbs of finishing, trying, deciding, forgetting and hoping take *di*: *finire di, cercare di, decidere di, dimenticare di*."
+ },
+ "spelling": {
+  "h": "Verbs in *-care* and *-gare* add *h* before *e* or *i* to keep the hard sound: *cercherò, paghi*.",
+  "i": "Verbs in *-ciare* and *-giare* drop their *i* before *e* or *i*: *comincerò, mangi*."
+ }
+}

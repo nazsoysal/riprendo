@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "stage": 1,
+ "words": "words.json",
+ "phrases": "phrases.json",
+ "rules": "rules.json",
+ "context": "context.json",
+ "grammar": [
+  "articoli",
+  "passato-imperfetto",
+  "ci-ne",
+  "congiuntivo-presente",
+  "periodo-ipotetico"
+ ]
+}
