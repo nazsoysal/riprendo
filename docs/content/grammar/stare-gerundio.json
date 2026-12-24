@@ -1,0 +1,12 @@
+{"id": "stare-gerundio", "order": 28, "level": "A2", "title": "What's happening now", "it": "Stare e il gerundio", "intro": ["*Stare* + gerund stresses that something is happening right now: *Sto mangiando*. The plain present often does the job too.", "Never use it for the future: 'I'm leaving tomorrow' is *Parto domani*.", "*Stare per* + infinitive means 'to be about to'."], "examples": [{"it": "Stavo dormendo quando hai chiamato.", "en": "I was sleeping when you called."}, {"it": "Il treno sta per partire.", "en": "The train is about to leave."}], "mistakes": [{"bad": "Sono mangiando.", "good": "Sto mangiando.", "why": "stare, not essere."}, {"bad": "Sto partendo domani.", "good": "Parto domani.", "why": "Not for future plans."}],
+"ex":[
+{"id": "1", "t": "gap", "q": "Non posso parlare, ___. (guidare, io)", "a": ["sto guidando"], "en": "I can't talk, I'm driving.", "why": "stare + -ando."},
+{"id": "2", "t": "gap", "q": "Cosa ___ quando è andata via la luce? (fare, tu)", "a": ["stavi facendo"], "en": "What were you doing when the power went out?", "why": "In the past: stavo + gerund."},
+{"id": "3", "t": "en2it", "q": "I'm about to go out.", "a": ["Sto per uscire"], "why": "stare per + infinitive."},
+{"id": "4", "t": "en2it", "q": "It's raining.", "a": ["Piove", "Sta piovendo"], "why": "Both work for something happening now."},
+{"id": "5", "t": "transform", "q": "Leggo il giornale.", "task": "Stress that it's happening right now", "a": ["Sto leggendo il giornale"], "why": "leggere: leggendo."},
+{"id": "6", "t": "gap", "q": "Il film ___ per cominciare.", "a": ["sta"], "en": "The film is about to start.", "why": "stare per = be about to."},
+{"id": "7", "t": "choice", "q": "___ per Roma domani mattina.", "opts": ["Sto partendo", "Sono partendo", "Parto"], "a": ["Parto"], "en": "I'm leaving for Rome tomorrow morning.", "why": "A plan takes the present."},
+{"id": "8", "t": "build", "q": "What are they saying?", "a": ["Cosa stanno dicendo"], "extra": ["sono", "dire"], "why": "dire: dicendo."},
+{"id": "9", "t": "gap", "q": "Zitto, i bambini ___. (dormire)", "a": ["stanno dormendo"], "en": "Quiet, the children are sleeping.", "why": "stanno + -endo."}
+]}

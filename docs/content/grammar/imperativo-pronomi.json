@@ -1,0 +1,14 @@
+{"id": "imperativo-pronomi", "order": 42, "level": "B1", "title": "Commands with pronouns", "it": "L'imperativo con i pronomi", "intro": ["With *tu, noi, voi*, pronouns join the end: *Chiamami! Diteglielo!* With formal *Lei*, they go before: *Mi chiami!*", "After the short forms *da', di', fa', sta', va'* the consonant doubles: *dammi, dimmelo, fallo, vacci*. Not with *gli*: *digli*.", "In the negative with *tu*, both places are correct: *Non farlo!* or *Non lo fare!*"], "examples": [{"it": "Fammi vedere.", "en": "Let me see."}, {"it": "Si accomodi, prego.", "en": "Please have a seat."}], "mistakes": [{"bad": "Dimi la verità.", "good": "Dimmi la verità.", "why": "Double the consonant after di'."}, {"bad": "Dicami, signore.", "good": "Mi dica, signore.", "why": "Formal: pronoun before."}], "table": {"it": [0, 1], "head": ["tu", "Lei", "Meaning"], "rows": [["Dimmi!", "Mi dica!", "Tell me!"], ["Dammelo!", "Me lo dia!", "Give it to me!"], ["Siediti!", "Si sieda!", "Sit down!"], ["Vattene!", "Se ne vada!", "Go away!"], ["Non preoccuparti!", "Non si preoccupi!", "Don't worry!"]]},
+"ex":[
+{"id": "1", "t": "gap", "q": "Marco, ___ una mano! (dare a me)", "a": ["dammi"], "en": "Marco, give me a hand!", "why": "da' + mi = dammi."},
+{"id": "2", "t": "gap", "q": "Signora, ___ pure qui. (sedersi)", "a": ["si sieda"], "en": "Please sit here, madam.", "why": "Formal: si before."},
+{"id": "3", "t": "en2it", "q": "Tell me! (informal)", "a": ["Dimmi", "Dimmelo"], "why": "di' + mi."},
+{"id": "4", "t": "en2it", "q": "Don't worry! (informal, one person)", "a": ["Non preoccuparti", "Non ti preoccupare"], "why": "Both positions work in the negative."},
+{"id": "5", "t": "transform", "q": "Alzati!", "task": "Make it formal", "a": ["Si alzi"], "why": "The pronoun moves to the front."},
+{"id": "6", "t": "transform", "q": "Compra il pane!", "task": "Replace \"il pane\" with a pronoun", "a": ["Compralo"], "why": "Joined to the end."},
+{"id": "7", "t": "transform", "q": "Dammelo!", "task": "Make it negative", "a": ["Non darmelo", "Non me lo dare"], "why": "Negative tu: infinitive."},
+{"id": "8", "t": "en2it", "q": "Do it now! (informal)", "a": ["Fallo subito", "Fallo adesso", "Fallo ora"], "why": "fa' + lo = fallo."},
+{"id": "9", "t": "choice", "q": "Se vedi Anna, ___ di chiamarmi.", "opts": ["dille", "dilla", "dirle"], "a": ["dille"], "en": "If you see Anna, tell her to call me.", "why": "di' + le = dille."},
+{"id": "10", "t": "build", "q": "Let's go there tomorrow.", "a": ["Andiamoci domani", "Domani andiamoci"], "extra": ["noi", "lì"], "why": "ci joins the noi form."},
+{"id": "11", "t": "gap", "q": "Ragazzi, ___ alle otto! (svegliarsi)", "a": ["svegliatevi"], "en": "Kids, wake up at eight!", "why": "voi: vi joins the end."}
+]}

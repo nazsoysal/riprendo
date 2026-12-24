@@ -1,0 +1,12 @@
+{"id": "preposizioni-articolate", "order": 21, "level": "A2", "title": "Prepositions with articles", "it": "Le preposizioni articolate", "intro": ["*Di, a, da, in* and *su* join with the article: *di + il = del, in + la = nella*. *Con, per, tra* usually stay separate."], "examples": [{"it": "Le chiavi sono nella borsa.", "en": "The keys are in the bag."}, {"it": "Vado dal medico.", "en": "I'm going to the doctor's."}], "mistakes": [{"bad": "in la borsa", "good": "nella borsa", "why": "in + article must join."}, {"bad": "Vado al dottore.", "good": "Vado dal dottore.", "why": "da for going to a person."}], "table": {"it": [1, 2, 3, 4, 5, 6], "head": ["+", "il", "lo", "la", "l'", "i", "gli"], "rows": [["di", "del", "dello", "della", "dell'", "dei", "degli"], ["a", "al", "allo", "alla", "all'", "ai", "agli"], ["da", "dal", "dallo", "dalla", "dall'", "dai", "dagli"], ["in", "nel", "nello", "nella", "nell'", "nei", "negli"], ["su", "sul", "sullo", "sulla", "sull'", "sui", "sugli"]]},
+"ex":[
+{"id": "1", "t": "gap", "q": "Il gatto dorme ___ divano. (on)", "a": ["sul"], "en": "The cat is sleeping on the sofa.", "why": "su + il = sul."},
+{"id": "2", "t": "gap", "q": "Ho messo i soldi ___ zaino. (in)", "a": ["nello"], "en": "I put the money in the rucksack.", "why": "in + lo = nello."},
+{"id": "3", "t": "gap", "q": "Questa è la macchina ___ amici di Sara. (of)", "a": ["degli"], "en": "This is Sara's friends' car.", "why": "di + gli = degli."},
+{"id": "4", "t": "gap", "q": "Domani devo andare ___ dentista. (to)", "a": ["dal"], "en": "Tomorrow I have to go to the dentist.", "why": "da + il: going to a person."},
+{"id": "5", "t": "gap", "q": "Il museo apre ___ nove. (at)", "a": ["alle"], "en": "The museum opens at nine.", "why": "Hours take a + le."},
+{"id": "6", "t": "en2it", "q": "The book is on the table.", "a": ["Il libro è sul tavolo", "Il libro è sulla tavola"], "why": "su + il = sul."},
+{"id": "7", "t": "gap", "q": "Torno ___ ufficio alle sei. (from)", "a": ["dall'"], "en": "I get back from the office at six.", "why": "da + l' = dall'."},
+{"id": "8", "t": "choice", "q": "È il più alto ___ studenti.", "opts": ["agli", "degli", "dei"], "a": ["degli"], "en": "He's the tallest of the students.", "why": "di + gli before s + consonant."},
+{"id": "9", "t": "build", "q": "There's a fly in the soup.", "a": ["C'è una mosca nella zuppa"], "extra": ["in", "la"], "why": "in + la = nella."}
+]}

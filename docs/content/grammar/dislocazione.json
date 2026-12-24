@@ -1,0 +1,15 @@
+{"id": "dislocazione", "order": 72, "level": "C1", "title": "Moving things to the front", "it": "Dislocazione e frasi scisse", "intro": ["To make something the topic, move it to the front and repeat it with a pronoun: *Il caffè lo prendo dopo*. This is natural speech, not a mistake.", "It works with *ci* and *ne* too: *A Roma non ci vado mai. Di politica non ne parlo.*", "To single something out, use *è ... che*: *È Marco che ha chiamato* (it was Marco who called). With an infinitive: *Sono stato io a dirlo*.", "Moving the subject to the end also puts the weight on it: *Pago io* (I'm paying)."], "examples": [{"it": "I compiti li hai fatti?", "en": "Have you done your homework?"}, {"it": "Sei tu che hai rotto il vaso?", "en": "Was it you who broke the vase?"}], "mistakes": [{"bad": "Il pane compro io.", "good": "Il pane lo compro io.", "why": "Object at the front: repeat it with a pronoun."}, {"bad": "Io pago! (stress on who)", "good": "Pago io!", "why": "New or stressed information goes at the end."}],
+"ex":[
+{"id": "1", "t": "transform", "q": "Non leggo mai i giornali.", "task": "Start with \"I giornali\"", "a": ["I giornali non li leggo mai"], "why": "li repeats i giornali."},
+{"id": "2", "t": "transform", "q": "Ho già pagato la bolletta.", "task": "Start with \"La bolletta\"", "a": ["La bolletta l'ho già pagata"], "why": "l' = la, so pagata."},
+{"id": "3", "t": "transform", "q": "Non vado mai al mare.", "task": "Start with \"Al mare\"", "a": ["Al mare non ci vado mai"], "why": "ci repeats the place."},
+{"id": "4", "t": "transform", "q": "Non so niente di calcio.", "task": "Start with \"Di calcio\"", "a": ["Di calcio non ne so niente", "Di calcio non so niente"], "why": "ne repeats di calcio."},
+{"id": "5", "t": "transform", "q": "Ha deciso Carla.", "task": "Use \"è stata\"", "a": ["È stata Carla a decidere", "È stata Carla che ha deciso"], "why": "è stata + name + a + infinitive."},
+{"id": "6", "t": "en2it", "q": "I'll do it! (stress on I)", "a": ["Lo faccio io", "Ci penso io", "Faccio io"], "why": "The stressed subject goes last."},
+{"id": "7", "t": "en2it", "q": "Who's paying? - I am.", "a": ["Chi paga? Pago io", "Chi paga? Io", "Pago io", "Io"], "why": "New information goes last."},
+{"id": "8", "t": "gap", "q": "Le chiavi ___ ho lasciate in macchina.", "a": ["le"], "en": "I left the keys in the car.", "why": "le repeats le chiavi."},
+{"id": "9", "t": "gap", "q": "È per questo ___ ti ho chiamato.", "a": ["che"], "en": "That's why I called you.", "why": "è ... che singles out the reason."},
+{"id": "10", "t": "choice", "q": "Di soldi ___ abbiamo pochi.", "opts": ["ci", "li", "ne"], "a": ["ne"], "en": "As for money, we don't have much.", "why": "ne repeats di soldi."},
+{"id": "11", "t": "build", "q": "I've never read that book.", "a": ["Quel libro non l'ho mai letto", "Non l'ho mai letto quel libro"], "extra": ["lo", "ho"], "why": "Topic first, then l'."},
+{"id": "12", "t": "gap", "q": "Siamo stati noi ___ avvertirlo.", "a": ["ad", "a"], "en": "We were the ones who warned him.", "why": "essere stato + person + a + infinitive."}
+]}
