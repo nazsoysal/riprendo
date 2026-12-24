@@ -3,7 +3,7 @@
 | What | Source | Licence | How it is used |
 |---|---|---|---|
 | Word forms, gender, participles, conjugations, pronunciation | Wiktionary, extracted by [Kaikki.org](https://kaikki.org/dictionary/Italian/) | CC BY-SA 4.0 / GFDL | Every inflected form in `docs/content/words.json`. Stress marks inside words are removed, as in normal Italian spelling. |
-| Example sentences and translations | [Tatoeba](https://tatoeba.org) contributors | CC BY 2.0 FR | Chosen one by one. Each entry keeps its number: `tatoeba:3006253` is https://tatoeba.org/sentences/show/3006253 |
+| Example sentences and translations | [Tatoeba](https://tatoeba.org) contributors | CC BY 2.0 FR | 2,350 of the 2,795 word examples, each read before use. Each entry keeps its number: `tatoeba:3006253` is https://tatoeba.org/sentences/show/3006253 |
 | Word frequency | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave, from OpenSubtitles 2018 | CC BY-SA 4.0 (content) | `rank`, which helps decide what comes up first |
 | Scheduling | [ts-fsrs 6.0.1](https://github.com/open-spaced-repetition/ts-fsrs), FSRS-6 | MIT | `docs/vendor/ts-fsrs.umd.js`, unmodified |
 
@@ -20,7 +20,7 @@ Used only to check the data, not included in the app:
 - Which other tenses also work in each verb sentence (`pipeline/curated/also.txt`). Judged by Claude, not a native speaker.
 - The rules and mix-up explanations in `docs/content/rules.json`. Also written by Claude and not reviewed by a native speaker.
 - 76 of the 525 practice sentences in `docs/content/context.json` (73 for verbs, 3 for words), marked `"src":"app"`. The other 449 are from Tatoeba.
-- Two example sentences, for *eventualmente* and *anzi*, marked `"src":"app"`. Tatoeba had nothing suitable.
+- 445 of the 2,795 example sentences in `docs/content/words.json`, marked `"src":"app"`, where Tatoeba had nothing suitable. Written by Claude and not reviewed by a native speaker.
 
 ## Considered and not used
 - **[KELLY Italian list](https://ssharoff.github.io/kelly/)**, which has CEFR levels. Its licence (CC BY-NC-SA 2.0) bans commercial use and can't be mixed with ShareAlike data from Wiktionary. The CEFR levels here are therefore judgements, not from an official list.
