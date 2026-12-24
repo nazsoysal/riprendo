@@ -16,7 +16,7 @@ Used only to check the data, not included in the app:
 
 ## Written for this app, not from a dataset
 - English meanings (short versions, checked against Wiktionary's), CEFR levels, topics, usage notes, false friends, confusable pairs, and which auxiliary and preposition each verb takes.
-- All grammar explanations and exercises, and all phrases. They were written by Claude, an AI model, and no native speaker has reviewed them.
+- All 65 grammar topics with their 703 exercises, and all 463 phrases. They were written by Claude, an AI model, and no native speaker has reviewed them.
 - Which other tenses also work in each verb sentence (`pipeline/curated/also.txt`). Judged by Claude, not a native speaker.
 - The rules and mix-up explanations in `docs/content/rules.json`. Also written by Claude and not reviewed by a native speaker.
 - 76 of the 525 practice sentences in `docs/content/context.json` (73 for verbs, 3 for words), marked `"src":"app"`. The other 449 are from Tatoeba.
