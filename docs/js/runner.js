@@ -5,6 +5,7 @@ import { state } from './store.js';
 import { KIND } from './inlay.js';
 import { row } from './verbs.js';
 import { NAME, alsoFits, alsoSays } from './diagnose.js';
+import { pack } from './slips.js';
 export const esc = s => String(s ?? '').replace(/'/g, '’').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ACC = ['à', 'è', 'é', 'ì', 'ò', 'ù'];
 const ic = { x: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
@@ -40,6 +41,7 @@ export function run(root, { next, onDone, onEnd, onQuit, rate = 'four', timed = 
   const shell = (body, foot) => { root.innerHTML = `<div class="run"><div class="bar"><button class="x" data-a="quit" aria-label="Stop here">${ic.x}</button><div class="strip" aria-hidden="true"></div><span class="left"></span></div><div class="stage"><div class="mid">${body}</div></div><div class="foot">${foot}</div></div>`; draw(); fit(); };
   function lesson() { phase = 'lesson'; shell(it.lesson, `<button class="btn" data-a="begin">Practise it</button>`); root.querySelector('.stage > .mid').style.margin = '0'; }
   const Q = (x, fill) => { const s = esc(x.q); return `<p class="q ${x.big ? 'big' : ''}" ${x.en ? '' : 'lang="it"'}>${s.replace('___', fill ? `<span class="fill">${esc(x.q.startsWith("___") ? fill[0].toUpperCase() + fill.slice(1) : fill)}</span>` : '<span class="gap"></span>')}</p>`; };
+  const said = x => `<div class="said"><p lang="it">${esc(x.said.it)}</p><details><summary>In English</summary><p>${esc(x.said.en)}</p></details></div>`; // the other person's line
   const hint = x => x.hint ? `<p class="hint"><span lang="it">${esc(x.hint)}</span></p>` : '';
   function tableAsk() {
     const x = it.ex; shell(`<p class="ask">${esc(x.ask)}</p><p class="q" lang="it">${esc(x.q)} <span class="muted" lang="en">${esc(x.sub)}</span></p><div class="fill">${x.cells.map((c, i) => `<label class="cell"><span>${c.p}</span>${c.blank ? `<input lang="it" data-c="${i}" aria-label="${c.p}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next">` : `<b lang="it" class="${c.irr ? 'irr' : ''}">${esc(c.f)}</b>`}</label>`).join('')}</div>`, `<div class="accents">${ACC.map(a => `<button data-k="${a}" aria-label="Insert ${a}">${a}</button>`).join('')}</div><button class="btn" data-a="table">Check the table</button>`);
@@ -61,12 +63,13 @@ export function run(root, { next, onDone, onEnd, onQuit, rate = 'four', timed = 
     phase = 'ask'; const x = it.ex; t0 = performance.now(); spent = 0; field = null; if (x.mode === 'table') return tableAsk();
     const lim = timed ? { type: 12, choice: 5 }[x.mode] : x.mode === 'choice' && x.fast ? 6 : 0;
     let b = `<p class="ask">${esc(x.ask)}</p>`, f = '';
+    if (x.was) b += `<p class="yours">Last time you wrote <s lang="it">${esc(x.was)}</s></p>`; if (x.said) b += said(x);
     if (x.q) b += Q(x); if (x.sub) b += `<p class="sub">${esc(x.sub)}</p>`; b += hint(x);
     const fuse = lim ? `<div class="fuse"><i style="animation-duration:${lim}s"></i></div>` : '';
     if (x.mode === 'type') f = fuse + `<div class="accents">${ACC.map(a => `<button data-k="${a}" aria-label="Insert ${a}">${a}</button>`).join('')}</div><form class="answer"><input id="in" lang="it" aria-label="Your answer in Italian" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button class="btn" id="go">Show me</button></form>`;
     if (x.mode === 'choice') f = fuse + `<div class="opts ${x.enOpts ? 'en' : x.opts.every(o => o.length < 8) ? 'row' : ''}">${x.opts.map(o => `<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
     if (x.mode === 'reveal') f = `<button class="btn" data-a="reveal">Show the answer</button>`;
-    if (x.mode === 'speak') { const s = Math.min(9, 4 + Math.round(x.model.split(' ').length * 0.6)); b += `<div class="count"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="18"/><circle class="t" cx="23" cy="23" r="18" style="animation-duration:${s}s"/></svg><span>Say it out loud before the ring closes</span></div>`; f = `<button class="btn" data-a="reveal">I've said it</button>`; }
+    if (x.mode === 'speak') { const s = Math.min(x.said ? 14 : 9, (x.said ? 7 : 4) + Math.round(x.model.split(' ').length * 0.6)); b += `<div class="count"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="18"/><circle class="t" cx="23" cy="23" r="18" style="animation-duration:${s}s"/></svg><span>Say it out loud before the ring closes</span></div>`; f = `<button class="btn" data-a="reveal">I've said it</button>`; }
     if (x.mode === 'build') { b += `<div class="tray" aria-label="Your sentence"></div>`; f = `<div class="tiles">${x.tiles.map((t, i) => `<button class="tile" data-t="${i}">${esc(t)}</button>`).join('')}</div><button class="btn" data-a="built">Show me</button>`; }
     shell(b, f);
     const i = root.querySelector('#in'); if (i) { i.focus({ preventScroll: true }); i.oninput = () => { root.querySelector('#go').textContent = i.value.trim() ? 'Check' : 'Show me'; }; root.querySelector('form').onsubmit = e => { e.preventDefault(); check(i.value); }; }
@@ -98,7 +101,7 @@ export function run(root, { next, onDone, onEnd, onQuit, rate = 'four', timed = 
     phase = 'result'; const x = it.ex; document.activeElement?.blur?.();
     const V = { exact: ['Right', ''], accent: ['Right, but check the accent', 'meh'], typo: ['Right, with a small slip', 'meh'], noarticle: ['Right, but add the article', 'meh'], article: ['Right word, wrong article', 'no'], wrong: [g.late ? 'Out of time' : 'Not quite', 'no'], empty: [g.late ? 'Out of time' : 'Here it is', 'no'] }[g.kind];
     let b = `<p class="ask">${esc(x.ask)}</p>` + (x.q ? (x.q.includes('___') ? Q(x, x.enOpts ? '' : g.answer) : `<p class="sub" ${x.en ? '' : 'lang="it"'} style="margin:0;font-size:22px">${esc(x.q)}</p>`) : '') + (x.sub ? `<p class="sub" style="margin-top:4px">${esc(x.sub)}</p>` : '') + hint(x);
-    const m = explain(x, g); if (m) g.mix = m.mix;
+    const m = explain(x, g); if (m) g.mix = m.mix; if (!g.ok && g.val) g.x = pack(x, m?.rule);
     b += `<p class="verdict ${V[1]}" role="status">${V[0]}</p>`; if (x.enOpts || !x.q?.includes('___')) b += `<p class="model" ${x.enOpts ? '' : 'lang="it"'}>${esc(g.answer)}</p>`;
     if (g.val && !['exact'].includes(g.kind)) b += `<p class="yours">You ${x.mode === 'choice' ? 'chose' : 'wrote'} <span ${x.enOpts ? '' : 'lang="it"'}>${x.enOpts ? esc(g.val) : mark(g.val, g.answer)}</span></p>`;
     if (m) b += box(m) + (m.cue ? `<p class="why">${mixed(m.cue)}</p>` : '');
@@ -112,11 +115,11 @@ export function run(root, { next, onDone, onEnd, onQuit, rate = 'four', timed = 
   function reveal() {
     phase = 'result'; const x = it.ex; spent = clock() * 1000; t0 = performance.now(); g = { kind: 'self', secs: spent / 1000, sug: 3 };
     let b = `<p class="ask">${esc(x.mode === 'speak' ? 'A natural way to say it' : x.ask)}</p>`;
-    if (x.mode === 'speak') { b += `<p class="sub" style="margin:0">${esc(x.q)}</p><p class="model" lang="it" style="font-size:38px;margin-top:14px">${esc(x.model)}</p>`; if (x.gloss) b += `<p class="sub">${esc(x.gloss)}</p>`; b += `<p class="why muted">${esc(x.sub)}</p>`; if (x.also?.length) b += `<p class="why">Also: <span lang="it" style="font-size:20px">${x.also.map(esc).join(', ')}</span></p>`; }
+    if (x.mode === 'speak') { b += `${x.said ? said(x) : ''}<p class="sub" style="margin:0">${esc(x.q)}</p><p class="model" lang="it" style="font-size:38px;margin-top:14px">${esc(x.model)}</p>`; if (x.gloss) b += `<p class="sub">${esc(x.gloss)}</p>`; b += `<p class="why muted">${esc(x.sub)}</p>`; if (x.also?.length) b += `<p class="why">Also: <span lang="it" style="font-size:20px">${x.also.map(esc).join(', ')}</span></p>`; }
     else b += `<p class="model" lang="it" style="font-size:40px">${esc(x.shown)}</p><p class="q" style="margin-top:12px">${esc(x.model)}</p>`;
-    if (x.extra) b += `<p class="why">${esc(x.extra)}</p>`;
+    if (x.extra) b += `<p class="why">${mixed(x.extra)}</p>`;
     if (x.ex) b += `<div class="ex"><p lang="it">${esc(x.ex.it)}</p><p class="muted">${esc(x.ex.en)}</p></div>`;
-    shell(b, rate === 'next' ? `<div class="rate two"><button data-r="1">Didn't know</button><button class="sug" data-r="3">Knew it</button></div>` : rateRow(3));
+    shell(b, rate === 'next' ? `<div class="rate two"><button data-r="1">${x.said ? 'Got stuck' : "Didn't know"}</button><button class="sug" data-r="3">${x.said ? 'Said it' : 'Knew it'}</button></div>` : rateRow(3));
   }
   function finish(rating) { if (phase !== 'result') return; phase = 'done'; const secs = live(); onDone({ item: it, rating, g, secs }); step(); }
   const showTray = () => { root.querySelector('.tray').innerHTML = tray.map((i, p) => `<button class="tile" data-u="${p}">${esc(it.ex.tiles[i])}</button>`).join(''); root.querySelectorAll('.tiles .tile').forEach((b, i) => { b.disabled = tray.includes(i); }); root.querySelector('[data-a=built]').textContent = tray.length ? 'Check' : 'Show me'; };

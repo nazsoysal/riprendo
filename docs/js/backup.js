@@ -12,11 +12,12 @@ export function readBackup(text) {
   if (!b.custom.every(c => c.id && c.it && c.en)) throw new Error('This backup has a damaged custom card, so nothing was changed.');
   return { cards: b.cards, log: b.log, custom: b.custom, kv: b.kv || {}, exportedAt: b.exportedAt };
 }
-// Verb progress keeps the further of the two copies; the level history keeps every day.
+// Verb progress keeps the further of the two copies; the level history keeps every day; slips, conversations and stories keep the latest.
 function both(a = {}, b = {}) {
   const out = {};
   if (a.verbs || b.verbs) { const V = out.verbs = structuredCopy(a.verbs || {}); for (const id in b.verbs || {}) { const v = V[id] ||= {}; for (const T in b.verbs[id]) { const x = b.verbs[id][T]; if (T === 'done') v.done = v.done || x; else if (!v[T] || (x.t || 0) > (v[T].t || 0)) v[T] = x; } } }
   if (a.hist || b.hist) out.hist = { ...b.hist, ...a.hist };
+  for (const k of ['fixed', 'chats', 'tells']) if (a[k] || b[k]) { out[k] = { ...a[k] }; for (const id in b[k] || {}) if (!out[k][id] || b[k][id].t > out[k][id].t) out[k][id] = b[k][id]; }
   if (a.best || b.best) out.best = Math.max(a.best || 0, b.best || 0);
   return out;
 }

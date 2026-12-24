@@ -9,7 +9,9 @@ import * as store from './store.js';
 import { run, esc, mixed, compare, strip15 } from './runner.js';
 import { inlay, swatch, KIND } from './inlay.js';
 import { strip as unaccent } from './check.js';
-export const VERSION = '0.6';
+import { slips as findSlips, mark, unpack } from './slips.js';
+import { tell } from './tell.js';
+export const VERSION = '0.7';
 const $ = s => document.querySelector(s), app = $('#app'), S = store.state, K = S.kv; let C, D, cards, known, busy = false, page = 'today';
 const kv = k => S.kv[k], today = (t = Date.now()) => { const d = new Date(t - 4 * 36e5); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }; // the day turns over at 4 am
 const secsGoal = () => (kv('minutes') || 15) * 60, pace = () => ({ ...PACE0, ...(kv('pace') || {}) }), day = () => { const d = kv('day'); return d?.date === today() ? d : { date: today(), used: { words: 0, forms: 0, grammar: 0, talk: 0 }, newUsed: 0, goal: secsGoal() }; };
@@ -39,13 +41,15 @@ function Today() {
   const fv = focusVerb(), at = `<button class="at" data-go="${fv ? 'verbs' : 'progress'}"><b>Level ${kv('best') || 1}</b>${checking() ? '<span>Finding your verb level</span>' : fv ? `<span>Next gap: <span lang="it">${esc(fv.it)}</span>, ${NAME[gap(fv)]}</span>` : '<span>No gaps in your verbs</span>'}</button>`;
   show(`<main class="today"><p class="date" lang="it">${new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}</p><h1>${head}</h1>${placed ? at : ''}<div class="inlay">${inlay(shown, done / 60 * 15 / G, seed)}</div>
   <div class="key">${Object.keys(KIND).map(k => `<span><i>${swatch(k)}</i>${KIND[k][0]}<b>${min(shown[k])} min</b></span>`).join('')}</div>${note}
-  ${!placed ? `<button class="btn" data-act="placement">Start the 5-minute check</button><button class="link center" data-act="skip">Skip it and start today's session</button>` : `<button class="btn ${fin ? 'quiet' : ''}" data-act="session">${fin ? 'Five more minutes' : done > 30 ? 'Continue' : 'Start'}</button>`}</main>`);
+  ${!placed ? `<button class="btn" data-act="placement">Start the 5-minute check</button><button class="link center" data-act="skip">Skip it and start today's session</button>` : `<button class="btn ${fin ? 'quiet' : ''}" data-act="session">${fin ? 'Five more minutes' : done > 30 ? 'Continue' : 'Start'}</button>${fin && mySlips().due.length ? `<button class="link center" data-act="fix">Fix your slips</button>` : ''}`}</main>`);
 }
+const mySlips = () => findSlips(S.log, kv('fixed') || {}, Date.now());
+function slipRow() { const s = mySlips(), n = s.due.length; return `<h2>Your slips</h2>${n ? `<button class="row" data-act="fix"><span>Fix ${n === 1 ? 'one of your own answers' : `${Math.min(n, 10)} of your own answers`}<br><span class="small muted">Latest: <s lang="it">${esc(s.due[0].u)}</s></span></span><span class="r">${n} to fix</span></button>` : `<p class="muted">${s.later.length ? `${s.later.length} fixed once. ${s.later.length === 1 ? 'It comes' : 'They come'} back tomorrow to make sure.` : 'Answers you type wrong are kept here with their sentence, until you’ve put them right on two separate days.'}</p>`}`; }
 const mixLabel = k => { const [a, b] = k.slice(2).split('|'); return k[0] === 't' ? `${cap(NAME[a])} and ${NAME[b]}` : `*${a}* and *${b}*`; };
 function Practice() {
   page = 'practice'; const W = weakSpots(S.log, Date.now()).slice(0, 12), M = mixUps(S.log, Date.now()).slice(0, 8);
-  show(`<main class="page"><h1>Practice</h1><div class="tools">${[['which', 'Which tense?', 'forms'], ['forms', 'Forms trainer', 'words'], ['speak', 'Say it aloud', 'talk'], ['build', 'Build sentences', 'grammar']].map(([k, n, c]) => `<button class="tool" data-act="${k}"><span style="width:38px;height:38px">${swatch(c)}</span>${n}</button>`).join('')}</div>
-  <h2>What you mix up</h2>${M.length ? `<div class="list">${M.map(m => `<button class="row" data-mix="${esc(m.k)}"><span>${mixed(mixLabel(m.k))}</span><span class="r">${m.n} times</span></button>`).join('')}</div>` : `<p class="muted">Nothing yet. When you use one tense or word in place of another more than once, the pair shows up here with the difference explained.</p>`}
+  show(`<main class="page"><h1>Practice</h1><div class="tools">${[['which', 'Which tense?', 'forms'], ['forms', 'Forms trainer', 'words'], ['speak', 'Say it aloud', 'talk'], ['build', 'Build sentences', 'grammar'], ['chats', 'Conversations', 'talk'], ['tells', 'Tell it three times', 'talk']].map(([k, n, c]) => `<button class="tool" data-act="${k}"><span style="width:38px;height:38px">${swatch(c)}</span>${n}</button>`).join('')}</div>
+  ${slipRow()}<h2>What you mix up</h2>${M.length ? `<div class="list">${M.map(m => `<button class="row" data-mix="${esc(m.k)}"><span>${mixed(mixLabel(m.k))}</span><span class="r">${m.n} times</span></button>`).join('')}</div>` : `<p class="muted">Nothing yet. When you use one tense or word in place of another more than once, the pair shows up here with the difference explained.</p>`}
   <h2>Weak spots</h2>${W.length ? `<div class="list">${W.map(w => `<button class="row" data-weak="${w.p}"><span>${esc(patternName(w.p, C))}<br><span class="small muted">${w.slips.length ? 'Last slip: ' + esc(w.slips.at(-1)[0]) + ' for ' + esc(w.slips.at(-1)[1]) : `${w.n} tries`}</span></span><span class="r">${Math.round(w.rate * 100)}% missed</span></button>`).join('')}</div>` : `<p class="muted">Nothing stands out yet. Patterns you miss more than once will be grouped here, each with its own drill.</p>`}
   <h2>Phrases</h2><button class="row" data-act="phrases"><span>Browse all ${C.phrases.length} phrases</span><span class="r">by situation</span></button>
   <h2>Grammar</h2><div id="gram">${grammarList()}</div></main>`);
@@ -208,7 +212,7 @@ async function Export() {
 const theme = () => { const t = kv('theme') || 'auto'; if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; };
 
 /* ---------- running things ---------- */
-const entry = (c, r, g, secs) => { const e = { t: Date.now(), id: c.id, r, s: Math.round(secs * 10) / 10, p: [...c.pats] }; if (g?.kind && g.kind !== 'self') e.k = g.kind; if (g?.val && !g.ok) { e.u = g.val; e.a = g.answer; } const m = g?.mix || g?.mixes?.[0]; if (m && !g.ok) e.m = m; return e; };
+const entry = (c, r, g, secs) => { const e = { t: Date.now(), id: c.id, r, s: Math.round(secs * 10) / 10, p: [...c.pats] }; if (g?.kind && g.kind !== 'self') e.k = g.kind; if (g?.val && !g.ok) { e.u = g.val; e.a = g.answer; if (g.x) e.x = g.x; } const m = g?.mix || g?.mixes?.[0]; if (m && !g.ok) e.m = m; return e; };
 async function log(c, rating, g, secs, schedule = true) {
   const now = Date.now(), old = S.cards.get(c.id), rec = schedule ? review(old || fresh(c.id, now), rating, now) : null;
   store.saveReview(rec, entry(c, rating, g, secs)); if (g?.kind === 'accent') store.saveReview(null, { t: now + 1, id: c.id, r: 1, p: ['accents'], u: g.val, a: g.answer }); return rec;
@@ -249,13 +253,13 @@ function Session(extra = 0) {
   });
 }
 // Free practice: always logged for weak spots, but only moves the schedule once a day per card.
-function Drill(items, { timed = false, back = Practice } = {}) {
+function Drill(items, { timed = false, back = Practice, end = null } = {}) {
   if (!items.length) return toast('Nothing to practise here yet'); busy = true; const total = items.filter(x => !x.info).length; let i = items.length - total ? -1 : 0, ok = 0; const Q = [...items]; const slips = [];
   run(app, { known, explain: why, timed, rate: 'next', strip: () => Array.from({ length: total }, (_, k) => `<i style="--f:${k < i - 1 ? 1 : 0};--c:var(--saffron)"></i>`).join(''), left: () => `${Math.max(1, Math.min(i, total))}/${total}`,
     next: () => { i++; return Q.shift() || null; },
-    onDone({ item, rating, g, secs }) { const c = item.card; if (g.kind === 'info') return; if (g.kind === 'self' ? rating > 1 : g.ok) ok++; else if (g.val && !item.ex.enOpts) slips.push([g.val, g.answer]); if (item.ex.skey) markG(item.ex.skey); if (c && !item.free && g.kind !== 'self') echo(c, g.ok); if (item.ex.gkey) markG(item.ex.gkey); const o = c && S.cards.get(c.id); if (c && !item.free) log(c, rating, g, secs, c.kind !== 'grammar' && (!o || Date.now() - (o.last || 0) > DAY / 2)); },
+    onDone({ item, rating, g, secs }) { const c = item.card; if (g.kind === 'info') return; const good = g.kind === 'self' ? rating > 1 : g.ok; item.done?.(good); if (good) ok++; else if (g.val && !item.ex.enOpts) slips.push([g.val, g.answer]); if (item.ex.skey) markG(item.ex.skey); if (c && !item.free && g.kind !== 'self') echo(c, g.ok); if (item.ex.gkey) markG(item.ex.gkey); const o = c && S.cards.get(c.id); if (c && !item.free) log(c, rating, g, secs, c.kind !== 'grammar' && (!o || Date.now() - (o.last || 0) > DAY / 2)); },
     onQuit() { busy = false; snap(); back(); },
-    onEnd() { busy = false; snap(); app.innerHTML = `<div class="run"><div class="end" style="padding-top:calc(var(--st) + 40px)"><h1 lang="it">${ok === total ? 'Perfetto.' : ok > total * .6 ? 'Bene.' : 'Ci siamo quasi.'}</h1><p class="q">${ok} of ${total} right</p>${slips.length ? `<table class="forms" style="margin-top:22px"><tbody>${slips.map(s => `<tr><td lang="it"><s style="text-decoration-color:var(--bad)">${esc(s[0])}</s></td><td lang="it">${esc(s[1])}</td></tr>`).join('')}</tbody></table>` : ''}</div><div class="foot"><button class="btn" id="ok">Finish</button></div></div>`; $('#ok').onclick = back; } });
+    onEnd() { busy = false; snap(); app.innerHTML = `<div class="run"><div class="end" style="padding-top:calc(var(--st) + 40px)"><h1 lang="it">${ok === total ? 'Perfetto.' : ok > total * .6 ? 'Bene.' : 'Ci siamo quasi.'}</h1><p class="q">${end ? end(ok, total) : `${ok} of ${total} right`}</p>${slips.length ? `<table class="forms" style="margin-top:22px"><tbody>${slips.map(s => `<tr><td lang="it"><s style="text-decoration-color:var(--bad)">${esc(s[0])}</s></td><td lang="it">${esc(s[1])}</td></tr>`).join('')}</tbody></table>` : ''}</div><div class="foot"><button class="btn" id="ok">Finish</button></div></div>`; $('#ok').onclick = back; } });
 }
 const shuffle = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), R = n => Math.floor(Math.random() * n);
 // Weakest first, with some chance mixed in
@@ -273,7 +277,29 @@ function mixDrill(k) {
   const info = { info: `<div class="lesson"><p class="ask">Two tenses you mix up</p><p class="q" style="margin-bottom:14px">${cap(NAME[a])} or ${NAME[b]}?</p><p>${mixed(tenseMix(a, b, D))}</p>${compare(w, a, b)}${Ts.map(T => `<div class="pair"><p lang="it">${esc(eg(T).it)}</p><p class="muted">${esc(eg(T).en)}</p></div>`).join('')}</div>`, btn: 'Practise telling them apart' };
   which(Ts, Ts.length === 2 ? Ts : null, [info], 10);
 }
-const drill = { phrases: Phrases, sayCat: () => Drill(shuffle(C.phrases.filter(p => p.cat === pcat)).slice(0, 10).map(p => { const c = cards.get('p:' + p.id); return { card: c, ex: exercise(c, R(2)) }; }), { back: () => PhraseSet(pcat) }), which: () => which(shuffle(VB.LADDER)), verb: () => VerbRun(), train: () => Drill(choose(pool(), 12).map(c => ({ card: c, ex: exercise(c, R(12), Math.random, seenG(), S.cards.get(c.id)) })), { timed: F.timed, back: Trainer }),
+// ---- Your own slips, conversations and stories ----
+function fix() {
+  const L = mySlips().due.slice(0, 10), back = page === 'today' ? Today : Practice;
+  Drill(L.map(s => ({ card: null, free: true, ex: { ...unpack(s.x, C.words, s.u), ask: s.x.ask }, done: ok => store.set('fixed', mark(kv('fixed') || {}, s, ok, Date.now())) })), { back, end: (ok, n) => `${ok} of ${n} put right` });
+}
+const doneAt = (k, id) => (kv(k) || {})[id], bump = (k, id, x = {}) => store.set(k, { ...(kv(k) || {}), [id]: { ...x, n: (doneAt(k, id)?.n || 0) + 1, t: Date.now() } });
+const byLevel = (L, row) => [...new Set(L.map(x => x.level))].sort().map(l => `<h2>${l}</h2><div class="list">${L.filter(x => x.level === l).map(row).join('')}</div>`).join('');
+function Chats() { show(`<main class="page"><button class="back" data-go="practice">‹ Practice</button><h1>Conversations</h1><p class="muted">Someone talks to you, and you answer aloud. Then you see one natural way to say it.</p>${byLevel(C.talks.chats, c => { const d = doneAt('chats', c.id); return `<button class="row" data-chat="${c.id}"><span>${esc(c.title)}<br><span class="small muted">${esc(c.setup)}</span></span><span class="r">${d ? `${d.ok} of ${c.turns.length}` : c.reg}</span></button>`; })}</main>`); }
+function Chat(id) {
+  const c = C.talks.chats.find(x => x.id === id), T = c.turns;
+  Drill([{ info: `<div class="lesson"><p class="ask">${c.level} · ${c.reg}</p><p class="q" style="margin-bottom:14px">${esc(c.title)}</p><p>${esc(c.setup)}</p><p style="margin-top:12px">Answer each line aloud${c.reg === 'formal' ? ', using *Lei*' : c.reg === 'informal' ? ', using *tu*' : ''}. Your own words are fine if they get the point across.</p></div>`.replace(/\*(\w+)\*/g, '<span lang="it">$1</span>'), btn: 'Start the conversation' },
+    ...T.map(t => ({ card: null, free: true, ex: { mode: 'speak', ask: 'Answer aloud', said: { it: t.it, en: t.en }, q: t.do, en: true, sub: '', model: t.model, extra: t.note } }))],
+  { back: Chats, end: (ok, n) => { bump('chats', id, { ok }); return ok === n ? `You kept up for all ${n} turns` : `You answered ${ok} of ${n} without getting stuck`; } });
+}
+function Tells() { show(`<main class="page"><button class="back" data-go="practice">‹ Practice</button><h1>Tell it three times</h1><p class="muted">Tell the same story in two minutes, then ninety seconds, then one. Each round comes out smoother.</p>${byLevel(C.talks.tells, t => `<button class="row" data-tell="${t.id}"><span>${esc(t.title)}</span><span class="r">${doneAt('tells', t.id) ? 'Told' : '4 to 5 min'}</span></button>`)}</main>`); }
+function Tell(id) {
+  busy = true; const s = C.talks.tells.find(x => x.id === id); let secs = [];
+  tell(app, s, { onSecs: x => secs.push(Math.round(x)), onQuit() { busy = false; Tells(); }, onEnd() {
+    busy = false; bump('tells', id); app.innerHTML = `<div class="run"><div class="end" style="padding-top:calc(var(--st) + 40px)"><h1 lang="it">Tre volte.</h1><p class="q">You spoke for ${Math.floor(sum(secs) / 60)} min ${sum(secs) % 60} s.</p><p class="sub">Was there a word you had to go around? Make a card of it now, and it will come up in your sessions.</p></div><div class="foot"><button class="btn" id="ok">Finish</button><button class="link center" style="width:100%" id="card">Add a word I missed</button></div></div>`;
+    $('#ok').onclick = Tells; $('#card').onclick = () => { query = ''; Own(); };
+  } });
+}
+const drill = { fix, chats: Chats, tells: Tells, phrases: Phrases, sayCat: () => Drill(shuffle(C.phrases.filter(p => p.cat === pcat)).slice(0, 10).map(p => { const c = cards.get('p:' + p.id); return { card: c, ex: exercise(c, R(2)) }; }), { back: () => PhraseSet(pcat) }), which: () => which(shuffle(VB.LADDER)), verb: () => VerbRun(), train: () => Drill(choose(pool(), 12).map(c => ({ card: c, ex: exercise(c, R(12), Math.random, seenG(), S.cards.get(c.id)) })), { timed: F.timed, back: Trainer }),
   speak: () => Drill([...choose([...cards.values()].filter(c => c.kind === 'phrase'), 6).map(c => ({ card: c, ex: exercise(c, R(2)) })), ...shuffle(C.words).slice(0, 4).map(w => ({ card: cards.get(`w:${w.id}:prod`), free: true, ex: { mode: 'speak', ask: 'Say it aloud in Italian', q: w.ex.en, en: true, sub: 'full sentence', model: w.ex.it, say: w.ex.it } }))]),
   build: () => Drill(shuffle(C.words.filter(w => w.ex.it.split(' ').length > 3 && !/["“”]|[.?!] /.test(w.ex.it))).slice(0, 8).map(w => { const a = w.ex.it.replace(/[.!?]$/, ''), o = shuffle(C.words).find(x => x !== w && !a.toLowerCase().includes(x.it)); return { card: cards.get(`w:${w.id}:mean`), free: true, ex: { ...grammarExercise({ id: 'x' }, { id: w.id, t: 'build', q: w.ex.en, a: [a], extra: [o.it], why: '' }), gkey: null } }; })) };
 function weak(p) {
@@ -296,7 +322,7 @@ function Placement() {
 const refresh = w => { const L = VB.LADDER.map(T => [VB.got(VB.get(vst(), w.id, T)) ? 1 : 0, Math.random(), T]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 3).map(x => x[2]); Drill(L.flatMap(T => { const x = VB.sentence(C.context, w, T, seenG()); return [{ card: cards.get(VB.useId(w, T)), ex: whenEx(w, T, x) }, { card: cards.get(VB.formId(w, T)), ex: { ...formEx(w, T, x, true), skey: null } }, { card: cards.get(VB.formId(w, T)), ex: tableEx(w, T, [0, 1, 2, 3, 4, 5]) }]; }), { back: () => Word(w.id) }); };
 function route(e) {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.go) go(d.go); else if (d.word) Word(d.word); else if (d.own) Own(d.own); else if (d.topic) Topic(d.topic); else if (d.glev) { glev = d.glev; $('#gram').innerHTML = grammarList(); } else if (d.pcat) PhraseSet(d.pcat); else if (d.weak) weak(d.weak); else if (d.mix) mixDrill(d.mix); else if (d.table) { const [id, T] = d.table.split('|'), w = C.words.find(x => x.id === id); Drill([{ card: cards.get(VB.formId(w, T)), ex: tableEx(w, T, [0, 1, 2, 3, 4, 5]) }], { back: () => Word(id) }); }
+  if (d.go) go(d.go); else if (d.word) Word(d.word); else if (d.own) Own(d.own); else if (d.topic) Topic(d.topic); else if (d.glev) { glev = d.glev; $('#gram').innerHTML = grammarList(); } else if (d.pcat) PhraseSet(d.pcat); else if (d.chat) Chat(d.chat); else if (d.tell) Tell(d.tell); else if (d.weak) weak(d.weak); else if (d.mix) mixDrill(d.mix); else if (d.table) { const [id, T] = d.table.split('|'), w = C.words.find(x => x.id === id); Drill([{ card: cards.get(VB.formId(w, T)), ex: tableEx(w, T, [0, 1, 2, 3, 4, 5]) }], { back: () => Word(id) }); }
   else if (d.master) { const w = C.words.find(x => x.id === d.master); if (VB.isDone(vst(), w.id)) return refresh(w); store.set('focus', w.id); VerbRun(w); } else if (d.drill) grammarDrill(d.drill);
   else if (d.f) { F[d.f] = d.v; const y = scrollY; Trainer(); scrollTo(0, y); } else if (d.t) { F[d.t] = !F[d.t]; const y = scrollY; Trainer(); scrollTo(0, y); }
   else if (d.del) { if (d.sure) store.deleteCustom(d.del).then(() => { rebuild(); Library(); toast('Card deleted'); }); else { d.sure = 1; b.textContent = 'Tap again to delete it for good'; } }
@@ -324,7 +350,7 @@ async function welcome() {
   if (L.length) await store.saveCards(L); await store.set('words', C.words.length);
 }
 async function boot() {
-  try { const i = await J('content/index.json'), [words, phrases, rules, context, ...grammar] = await Promise.all([J('content/' + i.words), J('content/' + i.phrases), J('content/' + i.rules), J('content/' + i.context), ...i.grammar.map(g => J(`content/grammar/${g}.json`))]); C = { words, phrases, rules, context, grammar }; }
+  try { const i = await J('content/index.json'), [words, phrases, rules, context, talks, ...grammar] = await Promise.all([J('content/' + i.words), J('content/' + i.phrases), J('content/' + i.rules), J('content/' + i.context), i.talks ? J('content/' + i.talks) : { chats: [], tells: [] }, ...i.grammar.map(g => J(`content/grammar/${g}.json`))]); C = { words, phrases, rules, context, talks, grammar }; }
   catch { app.innerHTML = `<main class="page"><h1>Riprendo couldn't load</h1><p>The first time you open it, you need to be online. Connect, then try again.</p><p style="height:20px"></p><button class="btn" onclick="location.reload()">Try again</button></main>`; return; }
   await store.open(); store.setOnError(() => toast("Your last answer couldn't be saved. Free up space on the phone, then save a backup.", null, null, 0));
   if (!kv('checked03')) { const L = P.sooner([...S.cards.values()], Date.now()); if (L.length) await store.saveCards(L); store.set('checked03', 1); }
