@@ -14,7 +14,7 @@ export function nextItem(st, cards, rnd = Math.random) {
   if (turn === 0 || turn === 2) { // vocabulary, moving up or down a level with each answer
     const kind = turn === 0 ? 'mean' : 'prod';
     for (let d = 0; d < 6 && !c; d++) for (const l of [st.level + d, st.level - d]) { c = c || any(all.filter(x => x.kind === kind && x.level === LEVELS[l])); }
-  } else if (turn === 4) { const G = all.filter(x => x.kind === 'grammar').sort((a, b) => a.rank - b.rank); c = G[Math.floor(G.length / 2)] || null; }
+  } else if (turn === 4) { const G = all.filter(x => x.kind === 'grammar'), far = x => Math.abs(LEVELS.indexOf(x.level) - st.level), near = Math.min(...G.map(far)); c = any(G.filter(x => far(x) === near)); } // a topic at the level you seem to be
   if (!c) for (let k = 0; k < FORMS.length && !c; k++) { c = any(all.filter(x => x.fam === FORMS[st.fi % FORMS.length]).sort((a, b) => newOrder(a) - newOrder(b)).slice(0, 6)); st.fi++; }
   return c;
 }

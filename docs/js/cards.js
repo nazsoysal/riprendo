@@ -56,10 +56,18 @@ export function buildCards(C, custom = []) {
       }
     }
   }
-  for (const p of C.phrases) add('p:' + p.id, { p, kind: 'phrase', cat: 'talk', fam: 'talk', level: p.reg === 'formal' ? 'B2' : 'B1', rank: 1000, pats: [] });
-  for (const g of C.grammar) add('g:' + g.id, { g, kind: 'grammar', cat: 'grammar', fam: 'g', level: g.level, rank: g.order, pats: ['g-' + g.id] });
+  const nth = {}; // new phrases take turns between situations instead of finishing all the greetings first
+  for (const p of C.phrases) add('p:' + p.id, { p, kind: 'phrase', cat: 'talk', fam: 'talk', level: p.reg === 'formal' ? 'B2' : 'B1', rank: 1000, step: nth[p.cat] = (nth[p.cat] || 0) + 1, pats: [] });
+  const path = grammarPath(C.grammar);
+  for (const g of C.grammar) add('g:' + g.id, { g, step: path.indexOf(g.id), refresher: basic(g), kind: 'grammar', cat: 'grammar', fam: 'g', level: g.level, rank: g.order, pats: ['g-' + g.id] });
   for (const u of custom) add('u:' + u.id, { u, kind: 'custom', cat: 'words', fam: 'custom', level: 'B1', rank: 0, pats: [] });
   return M;
+}
+const basic = g => g.level === 'A1' || g.level === 'A2';
+// The order new topics come in: a quick A1-A2 refresher, then two topics from B1 up, and so on.
+export function grammarPath(G) {
+  const by = (a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || a.order - b.order, A = G.filter(basic).sort(by), B = G.filter(g => !basic(g)).sort(by), out = [];
+  while (A.length || B.length) out.push(...A.splice(0, 1), ...B.splice(0, 2)); return out.map(g => g.id);
 }
 export const patternName = (p, C) => p.startsWith('g-') ? C.grammar.find(g => 'g-' + g.id === p)?.title || p : PATTERN[p] || p;
 export const knownForms = C => {
@@ -176,6 +184,6 @@ export const playable = g => g.ex.filter(e => e.t !== 'listen');
 export function grammarExercise(g, e, rnd = Math.random) {
   const base = { dx: { k: 'sentence' }, gkey: g.id + '#' + e.id, answers: e.a, why: e.why, say: e.t === 'gap' || e.t === 'choice' ? e.q.replace(/ \([^)]*\)$/, '').replace('___', e.a[0]).replace("' ", "'") : e.a[0], ask: { gap: 'Fill the gap', en2it: 'Say it in Italian', build: 'Build the sentence', transform: e.task, choice: 'Choose' }[e.t], sub: e.en || '' };
   if (e.t === 'build') { const T = [...e.a[0].split(' '), ...(e.extra || [])].map((x, i) => [i ? x : e.a[0].split(' ')[0].toLowerCase() === x.toLowerCase() ? x[0].toLowerCase() + x.slice(1) : x, rnd()]).sort((a, b) => a[1] - b[1]).map(x => x[0]); return { ...base, mode: 'build', q: e.q, en: true, tiles: T }; }
-  if (e.t === 'choice') return { ...base, mode: 'choice', q: e.q, opts: e.opts };
+  if (e.t === 'choice') return { ...base, mode: 'choice', q: e.q, opts: e.opts, enOpts: e.enOpts };
   return { ...base, mode: 'type', q: e.q, en: e.t === 'en2it' };
 }

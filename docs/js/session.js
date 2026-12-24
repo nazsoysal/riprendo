@@ -8,6 +8,7 @@ const TW = { presente: 0, futuro: 1.2, condizionale: 1, congPresente: 1, imperfe
 export function newOrder(c) {
   let s = LV[c.level] + Math.log10((c.rank || 1) + 10) / 2;
   if (c.kind === 'custom') return -5;
+  if (c.step != null) return c.step; // grammar and phrases have an order of their own
   if (c.kind === 'use') return s + TW[c.tense === 'passatoProssimo' ? 'imperfetto' : c.tense];
   if (c.cat === 'forms') s += c.irr ? -0.6 : c.fam === 'c-spell' || c.kind === 'prep' ? 0 : 2.5;
   if (c.kind === 'conj') s += TW[c.tense];
