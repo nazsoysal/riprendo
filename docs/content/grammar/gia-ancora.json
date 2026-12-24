@@ -1,0 +1,14 @@
+{"id": "gia-ancora", "order": 44, "level": "B1", "title": "Already, still, yet, any more", "it": "Già, ancora, più, appena", "intro": ["*Ancora* = still or again. *Non ancora* = not yet. *Non più* = no longer. *Già* = already, or 'ever/yet' in questions. *Appena* = just, barely.", "Between the auxiliary and the participle is the usual place: *Ho già mangiato. Non è ancora arrivato.*", "*Mai* without *non* asks 'ever': *Sei mai stato a Lecce?*"], "examples": [{"it": "Lavori ancora lì? No, non ci lavoro più.", "en": "Do you still work there? No, I don't work there any more."}, {"it": "Sono appena tornato.", "en": "I've just got back."}], "mistakes": [{"bad": "Ho mangiato ancora non.", "good": "Non ho ancora mangiato.", "why": "non before the auxiliary, ancora after it."}, {"bad": "Non lavoro ancora qui. (no longer)", "good": "Non lavoro più qui.", "why": "no longer = non ... più."}],
+"ex":[
+{"id": "1", "t": "gap", "q": "Non ho ___ finito, dammi cinque minuti.", "a": ["ancora"], "en": "I haven't finished yet, give me five minutes.", "why": "non ... ancora = not yet."},
+{"id": "2", "t": "gap", "q": "Abitavo a Roma, ma ora non ci abito ___.", "a": ["più"], "en": "I used to live in Rome, but I don't any more.", "why": "non ... più."},
+{"id": "3", "t": "en2it", "q": "Have you already eaten? (informal)", "a": ["Hai già mangiato", "Hai già cenato", "Hai già pranzato"], "why": "già between hai and the participle."},
+{"id": "4", "t": "en2it", "q": "Have you ever been to Venice? (informal)", "a": ["Sei mai stato a Venezia", "Sei mai stata a Venezia", "Ci sei mai stato, a Venezia", "Ci sei mai stata, a Venezia"], "why": "mai without non = ever."},
+{"id": "5", "t": "en2it", "q": "He's still sleeping.", "a": ["Dorme ancora", "Sta dormendo ancora", "Sta ancora dormendo", "Lui dorme ancora"], "why": "ancora = still."},
+{"id": "6", "t": "transform", "q": "Il treno è partito.", "task": "Add \"just\"", "a": ["Il treno è appena partito"], "why": "appena goes after the auxiliary."},
+{"id": "7", "t": "choice", "q": "Il film era così bello che l'ho visto ___.", "opts": ["ancora", "già", "più"], "a": ["ancora"], "en": "The film was so good that I saw it again.", "why": "ancora = again. Di nuovo works too."},
+{"id": "8", "t": "transform", "q": "Fumo ancora.", "task": "Say you no longer do", "a": ["Non fumo più"], "why": "ancora turns into non ... più."},
+{"id": "9", "t": "build", "q": "I haven't read it yet.", "a": ["Non l'ho ancora letto"], "extra": ["già", "più"], "why": "non ... ancora."},
+{"id": "10", "t": "gap", "q": "Vuoi ___ un po' di vino? (some more)", "a": ["ancora"], "en": "Would you like some more wine?", "why": "ancora = more, again."},
+{"id": "11", "t": "choice", "q": "Non ho ___ visto niente di simile.", "opts": ["mai", "già", "ancora più"], "a": ["mai"], "en": "I've never seen anything like it.", "why": "non ... mai = never."}
+]}

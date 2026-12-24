@@ -1,0 +1,13 @@
+{"id": "possessivi", "order": 14, "level": "A1", "title": "Possessives", "it": "I possessivi", "intro": ["The possessive takes an article and matches the thing owned, not the owner: *la sua macchina* = his or her car.", "Drop the article with one family member: *mia madre, tuo fratello*. Put it back in the plural, with *loro*, or with an added adjective: *i miei fratelli, la loro zia, la mia cara zia*."], "examples": [{"it": "Il suo libro è sul tavolo.", "en": "His (or her) book is on the table."}, {"it": "I nostri vicini sono gentili.", "en": "Our neighbours are kind."}, {"it": "È un mio amico.", "en": "He's a friend of mine."}], "mistakes": [{"bad": "la mia madre", "good": "mia madre", "why": "One close relative: no article."}, {"bad": "mia macchina", "good": "la mia macchina", "why": "Everything else needs the article."}, {"bad": "i miei fratello", "good": "mio fratello / i miei fratelli", "why": "Article only in the plural."}],
+"ex":[
+{"id": "1", "t": "gap", "q": "Dove hai messo ___ chiavi? (your, informal)", "a": ["le tue"], "en": "Where did you put your keys?", "why": "chiavi is feminine plural, with its article."},
+{"id": "2", "t": "gap", "q": "___ sorella studia a Pisa. (my)", "a": ["Mia"], "en": "My sister studies in Pisa.", "why": "One family member: no article."},
+{"id": "3", "t": "gap", "q": "___ fratelli abitano all'estero. (my)", "a": ["I miei"], "en": "My brothers live abroad.", "why": "Plural relatives take the article."},
+{"id": "4", "t": "gap", "q": "Luca ha perso ___ giacca. (his)", "a": ["la sua"], "en": "Luca has lost his jacket.", "why": "Matches giacca, not Luca."},
+{"id": "5", "t": "en2it", "q": "Their house is big.", "a": ["La loro casa è grande"], "why": "loro never changes and always keeps the article."},
+{"id": "6", "t": "en2it", "q": "a friend of mine (a man)", "a": ["un mio amico"], "why": "un + possessive + noun."},
+{"id": "7", "t": "transform", "q": "mio zio", "task": "Make it plural", "a": ["i miei zii"], "why": "The article comes back in the plural."},
+{"id": "8", "t": "choice", "q": "Ti presento ___ padre.", "opts": ["il mio", "mia", "mio"], "a": ["mio"], "en": "Let me introduce my father.", "why": "One family member: no article."},
+{"id": "9", "t": "build", "q": "Our parents are on holiday.", "a": ["I nostri genitori sono in vacanza"], "extra": ["nostri"], "why": "Plural, so with the article."},
+{"id": "10", "t": "en2it", "q": "Is this your car? (informal)", "a": ["È questa la tua macchina", "Questa è la tua macchina", "È la tua macchina questa"], "why": "Article + possessive."}
+]}

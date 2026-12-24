@@ -1,0 +1,14 @@
+{"id": "si-impersonale", "order": 39, "level": "B1", "title": "One, you, people: si", "it": "Il si impersonale e passivante", "intro": ["*Si* + verb makes a general statement: *Qui si mangia bene* (you eat well here).", "If a thing follows, the verb matches it: *Si parla italiano. Si vendono libri usati.*", "Adjectives after it are plural: *Quando si è stanchi, si lavora male*.", "With a reflexive verb, *si si* becomes *ci si*: *Ci si alza presto*."], "examples": [{"it": "Come si dice \"bill\" in italiano?", "en": "How do you say 'bill' in Italian?"}, {"it": "Non si sa mai.", "en": "You never know."}], "mistakes": [{"bad": "Si vende case.", "good": "Si vendono case.", "why": "The verb matches case."}, {"bad": "Si si diverte.", "good": "Ci si diverte.", "why": "si + si = ci si."}],
+"ex":[
+{"id": "1", "t": "gap", "q": "In Italia ___ tardi la sera. (cenare)", "a": ["si cena"], "en": "In Italy people have dinner late.", "why": "No object: singular."},
+{"id": "2", "t": "gap", "q": "In questo negozio ___ scarpe fatte a mano. (vendere)", "a": ["si vendono"], "en": "This shop sells handmade shoes.", "why": "Matches scarpe."},
+{"id": "3", "t": "en2it", "q": "How do you spell it?", "a": ["Come si scrive"], "why": "si for a general 'you'."},
+{"id": "4", "t": "en2it", "q": "You can't smoke here.", "a": ["Qui non si può fumare", "Qui non si può fumare qui", "Non si può fumare", "Non si può fumare qui"], "why": "non si può + infinitive."},
+{"id": "5", "t": "gap", "q": "Quando si è ___, tutto sembra facile. (giovane)", "a": ["giovani"], "en": "When you're young, everything seems easy.", "why": "Adjectives after si are plural."},
+{"id": "6", "t": "gap", "q": "In vacanza ___ sempre tardi. (svegliarsi)", "a": ["ci si sveglia"], "en": "On holiday you always wake up late.", "why": "Reflexive: ci si."},
+{"id": "7", "t": "transform", "q": "La gente beve molto caffè.", "task": "Use \"si\"", "a": ["Si beve molto caffè"], "why": "The verb matches caffè, singular."},
+{"id": "8", "t": "transform", "q": "Qui la gente fa ottimi dolci.", "task": "Use \"si\"", "a": ["Qui si fanno ottimi dolci", "Si fanno ottimi dolci qui"], "why": "Matches dolci, plural."},
+{"id": "9", "t": "choice", "q": "Da qui ___ le montagne.", "opts": ["si vede", "ci vede", "si vedono"], "a": ["si vedono"], "en": "You can see the mountains from here.", "why": "le montagne is plural."},
+{"id": "10", "t": "build", "q": "You never know what can happen.", "a": ["Non si sa mai cosa può succedere"], "extra": ["sappiamo", "ci"], "why": "si sa = one knows."},
+{"id": "11", "t": "en2it", "q": "That isn't done.", "a": ["Non si fa", "Questo non si fa", "Queste cose non si fanno"], "why": "si fa = is done, is acceptable."}
+]}

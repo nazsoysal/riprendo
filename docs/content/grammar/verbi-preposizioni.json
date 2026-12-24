@@ -1,0 +1,15 @@
+{"id": "verbi-preposizioni", "order": 33, "level": "B1", "title": "Verb + a, di or nothing + infinitive", "it": "Verbi e preposizioni", "intro": ["After another verb, the infinitive may need *a*, *di* or nothing, and you learn it with the verb.", "*A* often goes with starting, continuing, learning, helping and movement. *Di* goes with finishing, deciding, thinking, hoping and telling someone to do something.", "Nothing after *dovere, potere, volere, sapere, preferire, amare, bisogna, mi piace*."], "examples": [{"it": "Ho smesso di fumare.", "en": "I've stopped smoking."}, {"it": "Non riesco ad aprirlo.", "en": "I can't manage to open it."}], "mistakes": [{"bad": "Ho deciso partire.", "good": "Ho deciso di partire.", "why": "decidere di."}, {"bad": "Comincio di capire.", "good": "Comincio a capire.", "why": "cominciare a."}, {"bad": "Mi piace di leggere.", "good": "Mi piace leggere.", "why": "piacere takes no preposition."}], "table": {"it": [0, 1, 2], "head": ["a", "di", "nothing"], "rows": [["cominciare, iniziare", "finire, smettere", "dovere, potere"], ["continuare, riuscire", "decidere, cercare", "volere, sapere"], ["imparare, insegnare", "sperare, credere", "preferire"], ["aiutare, andare, venire", "chiedere, dire", "bisogna, mi piace"]]},
+"ex":[
+{"id": "1", "t": "gap", "q": "Sto cercando ___ capire.", "a": ["di"], "en": "I'm trying to understand.", "why": "cercare di = try to."},
+{"id": "2", "t": "gap", "q": "Mia madre mi ha insegnato ___ cucinare.", "a": ["a"], "en": "My mother taught me to cook.", "why": "insegnare a."},
+{"id": "3", "t": "gap", "q": "Non riusciamo ___ trovare un parcheggio.", "a": ["a"], "en": "We can't manage to find a parking space.", "why": "riuscire a."},
+{"id": "4", "t": "gap", "q": "Hai finito ___ lavorare?", "a": ["di"], "en": "Have you finished working?", "why": "finire di."},
+{"id": "5", "t": "en2it", "q": "I'm learning to drive.", "a": ["Imparo a guidare", "Sto imparando a guidare"], "why": "imparare a."},
+{"id": "6", "t": "en2it", "q": "I hope to see you soon. (informal)", "a": ["Spero di vederti presto", "Spero di rivederti presto"], "why": "sperare di + infinitive for the same person."},
+{"id": "7", "t": "gap", "q": "Gli ho chiesto ___ aspettare.", "a": ["di"], "en": "I asked him to wait.", "why": "chiedere a qualcuno di fare qualcosa."},
+{"id": "8", "t": "gap", "q": "Vieni ___ vedere!", "a": ["a"], "en": "Come and see!", "why": "Verbs of movement + a."},
+{"id": "9", "t": "choice", "q": "Preferisco ___ da solo.", "opts": ["a viaggiare", "viaggiare", "di viaggiare"], "a": ["viaggiare"], "en": "I prefer to travel alone.", "why": "preferire takes nothing."},
+{"id": "10", "t": "build", "q": "He told me to call you tomorrow.", "a": ["Mi ha detto di chiamarti domani"], "extra": ["a", "che"], "why": "dire di + infinitive for an order."},
+{"id": "11", "t": "en2it", "q": "We've decided to stay.", "a": ["Abbiamo deciso di restare", "Abbiamo deciso di rimanere"], "why": "decidere di."},
+{"id": "12", "t": "gap", "q": "Ti va ___ uscire?", "a": ["di"], "en": "Do you feel like going out?", "why": "andare di: ti va di + infinitive."}
+]}
