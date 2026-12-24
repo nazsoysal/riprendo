@@ -71,5 +71,6 @@
   "registro-letterario",
   "parlato",
   "ordine-stile"
- ]
+ ],
+ "talks": "talks.json"
 }
