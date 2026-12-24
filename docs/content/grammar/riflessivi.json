@@ -1,0 +1,12 @@
+{"id": "riflessivi", "order": 23, "level": "A2", "title": "Reflexive verbs", "it": "I verbi riflessivi", "intro": ["The pronoun changes with the person: *mi, ti, si, ci, vi, si*. It goes before the verb, or on the end of an infinitive: *Devo alzarmi* or *Mi devo alzare*.", "Some verbs are reflexive in Italian but not in English: *sposarsi, annoiarsi, svegliarsi, sentirsi, accorgersi*.", "For body parts and clothes, use the article, not a possessive: *Mi lavo le mani*."], "examples": [{"it": "Ci siamo divertiti un sacco.", "en": "We had a great time."}, {"it": "Come ti chiami?", "en": "What's your name?"}], "mistakes": [{"bad": "Lavo le mie mani.", "good": "Mi lavo le mani.", "why": "Reflexive + article for your own body."}, {"bad": "Mi ho alzato presto.", "good": "Mi sono alzato presto.", "why": "Reflexives always take essere."}],
+"ex":[
+{"id": "1", "t": "gap", "q": "A che ora ___ di solito? (svegliarsi, tu)", "a": ["ti svegli"], "en": "What time do you usually wake up?", "why": "tu goes with ti."},
+{"id": "2", "t": "gap", "q": "Ieri sera ___ alle dieci. (addormentarsi, noi)", "a": ["ci siamo addormentati", "ci siamo addormentate"], "en": "Last night we fell asleep at ten.", "why": "essere, and the participle agrees."},
+{"id": "3", "t": "en2it", "q": "I'm washing my hands.", "a": ["Mi lavo le mani", "Mi sto lavando le mani", "Sto lavandomi le mani"], "why": "mi + the article, no possessive."},
+{"id": "4", "t": "en2it", "q": "They got married last year.", "a": ["Si sono sposati l'anno scorso", "Si sono sposate l'anno scorso", "L'anno scorso si sono sposati", "L'anno scorso si sono sposate"], "why": "sposarsi: reflexive in Italian."},
+{"id": "5", "t": "transform", "q": "Devo alzarmi presto.", "task": "Move the pronoun to the front", "a": ["Mi devo alzare presto"], "why": "With dovere, potere, volere, both places are correct."},
+{"id": "6", "t": "gap", "q": "Dopo un po' tutti ___. (annoiarsi, present)", "a": ["si annoiano"], "en": "After a while everybody gets bored.", "why": "tutti takes the loro form."},
+{"id": "7", "t": "choice", "q": "Marta ___ sentita male.", "opts": ["si è", "si ha", "è"], "a": ["si è"], "en": "Marta felt ill.", "why": "Reflexive, so si + essere."},
+{"id": "8", "t": "build", "q": "Put on your coat, it's cold.", "a": ["Mettiti il cappotto che fa freddo"], "extra": ["tuo", "ti"], "why": "The pronoun joins the imperative. No possessive needed."},
+{"id": "9", "t": "en2it", "q": "I got up late.", "a": ["Mi sono alzato tardi", "Mi sono alzata tardi"], "why": "alzarsi takes essere."}
+]}

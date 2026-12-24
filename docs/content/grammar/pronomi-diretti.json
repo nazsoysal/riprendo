@@ -1,0 +1,13 @@
+{"id": "pronomi-diretti", "order": 24, "level": "A2", "title": "Direct object pronouns", "it": "I pronomi diretti", "intro": ["*Mi, ti, lo, la, ci, vi, li, le* go before the verb: *Lo vedo*. They join the end of an infinitive: *Voglio vederlo*.", "*Lo* and *la* become *l'* before a vowel or h. The formal 'you' is *La*, for a man too.", "Verbs like *aspettare, ascoltare, guardare, cercare* take a direct object, with no preposition."], "examples": [{"it": "Hai le chiavi? No, le ha Luca.", "en": "Do you have the keys? No, Luca has them."}, {"it": "La ringrazio, dottore.", "en": "Thank you, doctor."}], "mistakes": [{"bad": "Aspetto per lui.", "good": "Lo aspetto.", "why": "aspettare takes a direct object."}, {"bad": "Vedo lo.", "good": "Lo vedo.", "why": "The pronoun goes before the verb."}],
+"ex":[
+{"id": "1", "t": "gap", "q": "Compri i biglietti? Sì, ___ compro io.", "a": ["li"], "en": "Are you buying the tickets? Yes, I'll buy them.", "why": "biglietti is masculine plural."},
+{"id": "2", "t": "gap", "q": "Conosci Anna? No, non ___ conosco.", "a": ["la"], "en": "Do you know Anna? No, I don't know her.", "why": "A woman: la."},
+{"id": "3", "t": "en2it", "q": "I'm waiting for him.", "a": ["Lo aspetto", "L'aspetto", "Lo sto aspettando", "Sto aspettando lui", "Aspetto lui", "Sto aspettandolo"], "why": "aspettare someone, with no 'for'."},
+{"id": "4", "t": "en2it", "q": "I'm looking for them. (the keys)", "a": ["Le cerco", "Le sto cercando", "Sto cercandole"], "why": "cercare = look for. chiavi is feminine plural."},
+{"id": "5", "t": "transform", "q": "Mangio la mela.", "task": "Replace \"la mela\" with a pronoun", "a": ["La mangio"], "why": "Feminine singular: la."},
+{"id": "6", "t": "transform", "q": "Voglio comprare questo libro.", "task": "Replace \"questo libro\" with a pronoun", "a": ["Voglio comprarlo", "Lo voglio comprare"], "why": "On the end of the infinitive, or before voglio."},
+{"id": "7", "t": "gap", "q": "Signora, posso aiutar___?", "a": ["la"], "en": "Madam, can I help you?", "why": "Formal you is La."},
+{"id": "8", "t": "en2it", "q": "Can you hear me? (informal)", "a": ["Mi senti", "Riesci a sentirmi", "Puoi sentirmi", "Mi puoi sentire"], "why": "mi before the verb."},
+{"id": "9", "t": "choice", "q": "Le lasagne? ___ fa mia madre.", "opts": ["Li", "La", "Le"], "a": ["Le"], "en": "The lasagne? My mother makes it.", "why": "lasagne is feminine plural."},
+{"id": "10", "t": "build", "q": "I don't understand it.", "a": ["Non lo capisco"], "extra": ["è", "ci"], "why": "non + pronoun + verb."}
+]}

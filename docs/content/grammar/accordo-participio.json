@@ -1,0 +1,14 @@
+{"id": "accordo-participio", "order": 35, "level": "B1", "title": "When the past participle changes", "it": "L'accordo del participio", "intro": ["With *essere*, it matches the subject: *Le ragazze sono partite*.", "With *avere*, it stays in -o, unless *lo, la, li, le* or *ne* (a quantity) comes before: *Le ho viste. Ne ho comprati tre.*", "With *mi, ti, ci, vi* it's optional: *Ci hanno invitati* or *invitato*.", "With reflexives that have an object, match the subject: *Maria si è lavata le mani*."], "examples": [{"it": "Che belle scarpe! Dove le hai comprate?", "en": "What lovely shoes! Where did you buy them?"}, {"it": "La torta l'ho mangiata io.", "en": "I'm the one who ate the cake."}], "mistakes": [{"bad": "Le ho visto.", "good": "Le ho viste.", "why": "lo, la, li, le force agreement."}, {"bad": "Ho comprata una casa.", "good": "Ho comprato una casa.", "why": "The object comes after: no agreement."}],
+"ex":[
+{"id": "1", "t": "gap", "q": "Hai visto Anna? Sì, l'ho ___ ieri. (incontrare)", "a": ["incontrata"], "en": "Have you seen Anna? Yes, I met her yesterday.", "why": "l' is la, so feminine."},
+{"id": "2", "t": "gap", "q": "Le finestre? Le ho già ___. (chiudere)", "a": ["chiuse"], "en": "The windows? I've already closed them.", "why": "Matches le."},
+{"id": "3", "t": "gap", "q": "Ho ___ le finestre. (aprire)", "a": ["aperto"], "en": "I've opened the windows.", "why": "Object after the verb: no change."},
+{"id": "4", "t": "gap", "q": "Quanti libri hai letto? Ne ho ___ quattro. (leggere)", "a": ["letti"], "en": "How many books have you read? I've read four.", "why": "ne as a quantity: agree with libri."},
+{"id": "5", "t": "transform", "q": "Ho perso i documenti.", "task": "Replace \"i documenti\" with a pronoun", "a": ["Li ho persi"], "why": "li, so persi."},
+{"id": "6", "t": "transform", "q": "Ho scritto la lettera.", "task": "Replace \"la lettera\" with a pronoun", "a": ["L'ho scritta"], "why": "l' = la, so scritta."},
+{"id": "7", "t": "gap", "q": "Marta si è ___ una gamba. (rompere)", "a": ["rotta"], "en": "Marta has broken her leg.", "why": "Reflexive: matches the subject."},
+{"id": "8", "t": "choice", "q": "Gli ho ___ di aspettare, a Lucia e Paolo.", "opts": ["detti", "dette", "detto"], "a": ["detto"], "en": "I told them to wait, Lucia and Paolo.", "why": "gli is indirect: no agreement."},
+{"id": "9", "t": "en2it", "q": "I bought them yesterday. (le scarpe)", "a": ["Le ho comprate ieri", "Ieri le ho comprate"], "why": "le + comprate."},
+{"id": "10", "t": "build", "q": "We ate them all. (i biscotti)", "a": ["Li abbiamo mangiati tutti"], "extra": ["mangiato", "le"], "why": "li + mangiati."},
+{"id": "11", "t": "en2it", "q": "Who took it? (la penna)", "a": ["Chi l'ha presa"], "why": "l' = la, so presa."}
+]}

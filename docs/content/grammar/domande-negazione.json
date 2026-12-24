@@ -1,0 +1,12 @@
+{"id": "domande-negazione", "order": 15, "level": "A1", "title": "Questions and negatives", "it": "Domande e negazione", "intro": ["A question only needs a change of voice: *Parli inglese?* There is no 'do'.", "Put *non* before the verb and any pronoun: *Non lo so*. Words like *niente, nessuno, mai* after the verb still need *non*.", "If the negative word comes first, drop *non*: *Nessuno lo sa*."], "examples": [{"it": "Non ho visto nessuno.", "en": "I didn't see anyone."}, {"it": "Perché non vieni?", "en": "Why don't you come?"}], "mistakes": [{"bad": "Ho visto nessuno.", "good": "Non ho visto nessuno.", "why": "A negative word after the verb needs non too."}, {"bad": "Nessuno non parla.", "good": "Nessuno parla.", "why": "Negative word first: no non."}],
+"ex":[
+{"id": "1", "t": "en2it", "q": "I don't know.", "a": ["Non lo so"], "why": "Italian needs lo: I don't know it."},
+{"id": "2", "t": "en2it", "q": "Nobody called.", "a": ["Non ha chiamato nessuno", "Nessuno ha chiamato", "Non ha telefonato nessuno", "Nessuno ha telefonato"], "why": "nessuno after the verb needs non."},
+{"id": "3", "t": "en2it", "q": "I never eat meat.", "a": ["Non mangio mai la carne", "Non mangio mai carne"], "why": "non + verb + mai."},
+{"id": "4", "t": "gap", "q": "Non ho comprato ___. (nothing)", "a": ["niente", "nulla"], "en": "I didn't buy anything.", "why": "non ... niente: two negatives are correct."},
+{"id": "5", "t": "build", "q": "We don't have any more bread.", "a": ["Non abbiamo più pane"], "extra": ["mai", "niente"], "why": "non ... più = no longer, no more."},
+{"id": "6", "t": "transform", "q": "Nessuno è arrivato.", "task": "Start with \"Non\"", "a": ["Non è arrivato nessuno"], "why": "After the verb, nessuno needs non."},
+{"id": "7", "t": "choice", "q": "___ è il tuo numero di telefono?", "opts": ["Qual", "Quale", "Che"], "a": ["Qual"], "en": "What's your phone number?", "why": "Qual è, without an apostrophe."},
+{"id": "8", "t": "en2it", "q": "Whose is this bag?", "a": ["Di chi è questa borsa"], "why": "di chi = whose."},
+{"id": "9", "t": "gap", "q": "___ costano queste scarpe?", "a": ["Quanto"], "en": "How much do these shoes cost?", "why": "quanto doesn't change before a verb."}
+]}

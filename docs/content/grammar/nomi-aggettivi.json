@@ -1,0 +1,12 @@
+{"id": "nomi-aggettivi", "order": 12, "level": "A1", "title": "Nouns and adjectives agree", "it": "Nomi e aggettivi", "intro": ["Adjectives match the noun in gender and number. Those in -o have four forms, those in -e only two.", "Look at the noun's gender, not its ending: *una mano pulita, un problema serio*.", "A mixed group takes the masculine plural: *Marco e Anna sono stanchi*."], "examples": [{"it": "Le mani sono fredde.", "en": "My hands are cold."}, {"it": "Ho comprato due maglie verdi.", "en": "I bought two green jumpers."}], "mistakes": [{"bad": "le macchine verde", "good": "le macchine verdi", "why": "Adjectives in -e still take -i in the plural."}, {"bad": "una problema seria", "good": "un problema serio", "why": "Greek nouns in -ma are masculine."}], "table": {"it": [1, 2, 3, 4], "head": ["Type", "Masc. sing.", "Fem. sing.", "Masc. plural", "Fem. plural"], "rows": [["-o", "rosso", "rossa", "rossi", "rosse"], ["-e", "verde", "verde", "verdi", "verdi"]]},
+"ex":[
+{"id": "1", "t": "gap", "q": "Le mie scarpe sono troppo ___. (stretto)", "a": ["strette"], "en": "My shoes are too tight.", "why": "scarpe is feminine plural."},
+{"id": "2", "t": "gap", "q": "Abbiamo visto due film ___. (interessante)", "a": ["interessanti"], "en": "We saw two interesting films.", "why": "Adjectives in -e take -i in the plural."},
+{"id": "3", "t": "gap", "q": "Paolo e Chiara sono molto ___. (simpatico)", "a": ["simpatici"], "en": "Paolo and Chiara are very nice.", "why": "A mixed group is masculine plural."},
+{"id": "4", "t": "gap", "q": "È un problema ___. (serio)", "a": ["serio"], "en": "It's a serious problem.", "why": "problema is masculine."},
+{"id": "5", "t": "transform", "q": "la città antica", "task": "Make it plural", "a": ["le città antiche"], "why": "città never changes, but the adjective does, with h to keep the hard sound."},
+{"id": "6", "t": "transform", "q": "il libro nuovo", "task": "Make it plural", "a": ["i libri nuovi"], "why": "Article, noun and adjective all change."},
+{"id": "7", "t": "en2it", "q": "The hands are clean.", "a": ["Le mani sono pulite"], "why": "mano is feminine, le mani in the plural."},
+{"id": "8", "t": "choice", "q": "Ho i capelli ___.", "opts": ["biondi", "bionde", "biondo"], "a": ["biondi"], "en": "I have blond hair.", "why": "i capelli is plural in Italian."},
+{"id": "9", "t": "build", "q": "The houses are old and expensive.", "a": ["Le case sono vecchie e care"], "extra": ["vecchi", "cari"], "why": "case is feminine plural."}
+]}

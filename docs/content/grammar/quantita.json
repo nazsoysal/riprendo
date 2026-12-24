@@ -1,0 +1,12 @@
+{"id": "quantita", "order": 29, "level": "A2", "title": "Some, any, a few", "it": "Partitivi e indefiniti", "intro": ["'Some' is often *di* + article: *del pane, degli amici*. In questions and negatives, leave it out: *Non ho soldi*.", "*Qualche* is always followed by a singular: *qualche giorno* (a few days). *Alcuni, alcune* take the plural.", "*Ogni* is singular too. *Tutti* takes the article: *tutti i giorni*."], "examples": [{"it": "Ho comprato della frutta.", "en": "I bought some fruit."}, {"it": "Ci vediamo tra qualche giorno.", "en": "See you in a few days."}], "mistakes": [{"bad": "qualche amici", "good": "qualche amico / alcuni amici", "why": "qualche + singular."}, {"bad": "tutti giorni", "good": "tutti i giorni", "why": "tutti needs the article."}],
+"ex":[
+{"id": "1", "t": "gap", "q": "Vorrei ___ vino rosso, per favore. (some)", "a": ["del", "un po' di"], "en": "I'd like some red wine, please.", "why": "di + il = del."},
+{"id": "2", "t": "gap", "q": "Ho invitato ___ amici a cena. (some, di + article)", "a": ["degli"], "en": "I've invited some friends to dinner.", "why": "di + gli = degli."},
+{"id": "3", "t": "transform", "q": "alcune settimane", "task": "Use \"qualche\"", "a": ["qualche settimana"], "why": "qualche is always singular."},
+{"id": "4", "t": "transform", "q": "ogni giorno", "task": "Use \"tutti\"", "a": ["tutti i giorni"], "why": "tutti + article + plural."},
+{"id": "5", "t": "en2it", "q": "I don't have any money.", "a": ["Non ho soldi", "Non ho denaro", "Non ho alcun denaro", "Non ho nessun soldo"], "why": "No partitive after a negative."},
+{"id": "6", "t": "gap", "q": "Ci sono stato ___ volta. (a few)", "a": ["qualche"], "en": "I've been there a few times.", "why": "Singular noun, so qualche."},
+{"id": "7", "t": "choice", "q": "___ studenti sono assenti.", "opts": ["Qualche", "Ogni", "Alcuni"], "a": ["Alcuni"], "en": "Some students are absent.", "why": "Plural noun and verb: alcuni."},
+{"id": "8", "t": "en2it", "q": "Everyone knows it.", "a": ["Lo sanno tutti", "Tutti lo sanno", "Lo sa chiunque"], "why": "tutti takes a plural verb."},
+{"id": "9", "t": "build", "q": "I drink a little water every hour.", "a": ["Bevo un po' d'acqua ogni ora", "Ogni ora bevo un po' d'acqua"], "extra": ["qualche", "ore"], "why": "ogni + singular."}
+]}

@@ -1,0 +1,13 @@
+{"id": "imperativo", "order": 27, "level": "A2", "title": "Telling people what to do", "it": "L'imperativo", "intro": ["With *tu*, -are verbs end in -a: *parla!* The others look like the present: *prendi! senti!*", "To tell a friend not to do something, use *non* + infinitive: *Non parlare!*", "Formal commands borrow the present subjunctive: *Parli, prenda, senta, venga*."], "examples": [{"it": "Non preoccuparti!", "en": "Don't worry!"}, {"it": "Scusi, mi dica.", "en": "Excuse me, go ahead."}], "mistakes": [{"bad": "Non parla! (tu)", "good": "Non parlare!", "why": "Negative tu: infinitive."}, {"bad": "Senti, signora!", "good": "Senta, signora!", "why": "Formal commands use the subjunctive."}], "table": {"it": [1, 2, 3], "head": ["Verb", "tu", "Lei", "voi"], "rows": [["aspettare", "aspetta", "aspetti", "aspettate"], ["prendere", "prendi", "prenda", "prendete"], ["andare", "va' (vai)", "vada", "andate"], ["fare", "fa' (fai)", "faccia", "fate"], ["dire", "di'", "dica", "dite"], ["essere", "sii", "sia", "siate"]]},
+"ex":[
+{"id": "1", "t": "gap", "q": "Marco, ___ un attimo! (aspettare)", "a": ["aspetta"], "en": "Marco, wait a moment!", "why": "-are verbs: -a for tu."},
+{"id": "2", "t": "gap", "q": "Signora, ___ pure! (entrare)", "a": ["entri"], "en": "Please come in, madam.", "why": "Formal, from the subjunctive."},
+{"id": "3", "t": "en2it", "q": "Don't smoke here! (informal, one person)", "a": ["Non fumare qui", "Non fumare qua"], "why": "Negative tu: non + infinitive."},
+{"id": "4", "t": "transform", "q": "Prendi il treno.", "task": "Make it negative", "a": ["Non prendere il treno"], "why": "non + infinitive for tu."},
+{"id": "5", "t": "transform", "q": "Vieni qui!", "task": "Make it formal", "a": ["Venga qui"], "why": "venire: venga."},
+{"id": "6", "t": "gap", "q": "Ragazzi, ___ zitti! (stare)", "a": ["state"], "en": "Kids, be quiet!", "why": "voi looks like the present."},
+{"id": "7", "t": "en2it", "q": "Let's go!", "a": ["Andiamo"], "why": "The noi form means 'let's'."},
+{"id": "8", "t": "choice", "q": "Dottore, ___ la verità.", "opts": ["dimmi", "mi dice", "mi dica"], "a": ["mi dica"], "en": "Doctor, tell me the truth.", "why": "Formal: the pronoun goes before dica."},
+{"id": "9", "t": "build", "q": "Turn left at the corner. (formal)", "a": ["Giri a sinistra all'angolo"], "extra": ["gira", "alla"], "why": "Formal of girare: giri."},
+{"id": "10", "t": "en2it", "q": "Be patient! (informal, one person)", "a": ["Abbi pazienza", "Sii paziente"], "why": "avere: abbi."}
+]}
