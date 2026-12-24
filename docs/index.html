@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riprendo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Italian, picked back up: fifteen minutes a day.">
+<meta name="theme-color" content="#cfdde6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1323" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Riprendo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app"><p class="boot">Riprendo</p></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Riprendo needs JavaScript to run.</noscript>
+<script>setTimeout(function () { var b = document.querySelector(".boot"); if (b) b.parentNode.innerHTML = '<main class="page"><h1>Riprendo is taking a while</h1><p>Part of it may not have loaded. Your progress is safe.</p><p style="height:20px"></p><button class="btn" onclick="location.reload()">Try again</button></main>'; }, 10000);</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
