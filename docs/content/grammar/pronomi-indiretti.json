@@ -1,0 +1,13 @@
+{"id": "pronomi-indiretti", "order": 25, "level": "A2", "title": "Indirect pronouns and piacere", "it": "I pronomi indiretti", "intro": ["*Mi, ti, gli, le, ci, vi, gli* stand for 'to someone'. *Telefonare, chiedere, dire, rispondere, insegnare* need them: *Le telefono* (I phone her).", "*Piacere* works backwards: the thing liked is the subject. *Mi piace il vino, mi piacciono i vini.*", "*Gli* also means 'to them'. *Loro* after the verb is formal."], "examples": [{"it": "Gli ho detto la verità.", "en": "I told him (or them) the truth."}, {"it": "Mi mancano i miei amici.", "en": "I miss my friends."}], "mistakes": [{"bad": "La telefono domani. (a lei)", "good": "Le telefono domani.", "why": "telefonare a: indirect."}, {"bad": "Mi piace i gatti.", "good": "Mi piacciono i gatti.", "why": "The cats are the subject, so plural."}, {"bad": "Mi manchi. (for: you miss me)", "good": "Ti manco.", "why": "The person missed is the subject: mi manchi = I miss you."}],
+"ex":[
+{"id": "1", "t": "gap", "q": "A Luca ___ i film horror. (piacere)", "a": ["piacciono"], "en": "Luca likes horror films.", "why": "Plural subject: i film."},
+{"id": "2", "t": "gap", "q": "Se vedi Marta, ___ puoi dare questo? (to her)", "a": ["le"], "en": "If you see Marta, can you give her this?", "why": "dare a lei: le."},
+{"id": "3", "t": "en2it", "q": "I'll phone him tomorrow.", "a": ["Gli telefono domani", "Domani gli telefono", "Gli telefonerò domani", "Domani gli telefonerò"], "why": "telefonare a qualcuno: gli."},
+{"id": "4", "t": "en2it", "q": "We like this city.", "a": ["Ci piace questa città", "Questa città ci piace", "A noi piace questa città"], "why": "The city is the subject."},
+{"id": "5", "t": "en2it", "q": "I miss you. (informal)", "a": ["Mi manchi"], "why": "You are the subject: you are missing to me."},
+{"id": "6", "t": "transform", "q": "Scrivo a mia sorella.", "task": "Replace \"a mia sorella\" with a pronoun", "a": ["Le scrivo"], "why": "a lei: le."},
+{"id": "7", "t": "transform", "q": "Ho chiesto ai vicini.", "task": "Replace \"ai vicini\" with a pronoun", "a": ["Gli ho chiesto", "Ho chiesto loro"], "why": "To them: gli in speech, loro in formal writing."},
+{"id": "8", "t": "choice", "q": "Mi ___ i tuoi consigli.", "opts": ["serve", "servo", "servono"], "a": ["servono"], "en": "I need your advice.", "why": "servire works like piacere. i consigli is plural."},
+{"id": "9", "t": "build", "q": "Does it seem right to you?", "a": ["Ti sembra giusto"], "extra": ["tu", "sembri"], "why": "sembrare works like piacere: ti sembra."},
+{"id": "10", "t": "gap", "q": "___ interessa l'arte, signora? (formal)", "a": ["Le"], "en": "Are you interested in art, madam?", "why": "Formal 'to you' is Le."}
+]}

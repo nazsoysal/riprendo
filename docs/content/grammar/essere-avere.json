@@ -1,0 +1,13 @@
+{"id": "essere-avere", "order": 11, "level": "A1", "title": "To be and to have", "it": "Essere e avere", "intro": ["Italian uses *avere* for many states where English says 'to be': *ho fame, ho sonno, ho ragione, ho trent'anni*.", "*C'è* means 'there is', *ci sono* means 'there are'."], "examples": [{"it": "Quanti anni hai?", "en": "How old are you?"}, {"it": "Ci sono due bagni.", "en": "There are two bathrooms."}], "mistakes": [{"bad": "Sono trent'anni.", "good": "Ho trent'anni.", "why": "You 'have' an age."}, {"bad": "Sono freddo.", "good": "Ho freddo.", "why": "Sono freddo describes your character."}], "table": {"it": [1], "head": ["English", "Italian"], "rows": [["I'm hungry / thirsty", "ho fame / ho sete"], ["I'm hot / cold", "ho caldo / ho freddo"], ["I'm sleepy", "ho sonno"], ["I'm right / wrong", "ho ragione / ho torto"], ["I'm in a hurry", "ho fretta"], ["I'm scared", "ho paura"]]},
+"ex":[
+{"id": "1", "t": "en2it", "q": "I'm hungry.", "a": ["Ho fame"], "why": "avere fame: a noun, so avere."},
+{"id": "2", "t": "en2it", "q": "You're right. (informal)", "a": ["Hai ragione"], "why": "avere ragione, not essere."},
+{"id": "3", "t": "gap", "q": "Mia sorella ___ vent'anni.", "a": ["ha"], "en": "My sister is twenty.", "why": "Age takes avere."},
+{"id": "4", "t": "gap", "q": "___ molti turisti in piazza oggi. (there are)", "a": ["Ci sono"], "en": "There are lots of tourists in the square today.", "why": "Plural noun, so ci sono."},
+{"id": "5", "t": "gap", "q": "In frigo ___ ancora un po' di latte. (there is)", "a": ["c'è"], "en": "There's still some milk in the fridge.", "why": "Singular noun, so c'è."},
+{"id": "6", "t": "choice", "q": "Mettiti una giacca se ___ freddo.", "opts": ["sei", "fai", "hai"], "a": ["hai"], "en": "Put a jacket on if you're cold.", "why": "A person feels cold with avere. The weather uses fa freddo."},
+{"id": "7", "t": "en2it", "q": "I'm in a hurry.", "a": ["Ho fretta", "Vado di fretta", "Sono di fretta"], "why": "avere fretta."},
+{"id": "8", "t": "build", "q": "Are you scared of dogs?", "a": ["Hai paura dei cani"], "extra": ["sei", "di"], "why": "avere paura di + article: dei cani."},
+{"id": "9", "t": "en2it", "q": "How old is he?", "a": ["Quanti anni ha"], "why": "Literally: how many years does he have?"},
+{"id": "10", "t": "transform", "q": "Ho sonno.", "task": "Say it about us", "a": ["Abbiamo sonno"], "why": "avere: abbiamo."}
+]}

@@ -1,0 +1,14 @@
+{"id": "si-avanzato", "order": 79, "level": "C1", "title": "Si in the past, and with pronouns", "it": "Il si in tempi e combinazioni difficili", "intro": ["In compound tenses impersonal *si* always takes *essere*: *Si è mangiato bene*. Verbs that normally take *avere* keep the participle in -o; those with *essere* go plural: *Si è partiti presto*.", "With an object it matches: *Si sono viste cose strane*.", "Object pronouns go before *si*: *Lo si fa spesso* (people do it often). But *ne* goes after: *Se ne parla molto*."], "examples": [{"it": "Se ne parla da anni.", "en": "People have been talking about it for years."}, {"it": "Quando si è usciti, pioveva.", "en": "When we went out, it was raining."}], "mistakes": [{"bad": "Si ha mangiato bene.", "good": "Si è mangiato bene.", "why": "Always essere with si."}, {"bad": "Si lo sa.", "good": "Lo si sa. / Si sa.", "why": "The pronoun goes before si."}],
+"ex":[
+{"id": "1", "t": "gap", "q": "Ieri sera si ___ mangiato benissimo.", "a": ["è"], "en": "We ate really well last night.", "why": "si always takes essere."},
+{"id": "2", "t": "gap", "q": "Si è ___ tardi e si è perso il treno. (partire)", "a": ["partiti"], "en": "We left late and missed the train.", "why": "partire normally takes essere, so plural."},
+{"id": "3", "t": "gap", "q": "In quel film si ___ visti troppi effetti speciali.", "a": ["sono"], "en": "There were too many special effects in that film.", "why": "Matches effetti."},
+{"id": "4", "t": "gap", "q": "Di questo problema ___ parla poco.", "a": ["se ne"], "en": "People don't talk about this problem much.", "why": "si + ne = se ne."},
+{"id": "5", "t": "transform", "q": "La gente lo dice spesso.", "task": "Use \"si\"", "a": ["Lo si dice spesso"], "why": "lo goes before si."},
+{"id": "6", "t": "transform", "q": "La gente ha discusso molto.", "task": "Use \"si\"", "a": ["Si è discusso molto"], "why": "discutere takes avere, so -o."},
+{"id": "7", "t": "transform", "q": "Abbiamo speso troppi soldi.", "task": "Use \"si\"", "a": ["Si sono spesi troppi soldi"], "why": "Matches soldi."},
+{"id": "8", "t": "choice", "q": "In quell'occasione ___ divertiti molto.", "opts": ["si si è", "ci si ha", "ci si è"], "a": ["ci si è"], "en": "On that occasion everyone had a great time.", "why": "Reflexive: ci si è + plural participle."},
+{"id": "9", "t": "choice", "q": "La torta? ___ mangia fredda.", "opts": ["La si", "Si la", "Le si"], "a": ["La si"], "en": "The cake? You eat it cold.", "why": "la goes before si."},
+{"id": "10", "t": "en2it", "q": "People talk about it a lot. (use si)", "a": ["Se ne parla molto", "Se ne parla tanto", "Se ne parla parecchio"], "why": "si + ne = se ne."},
+{"id": "11", "t": "build", "q": "A lot of money was spent. (use si)", "a": ["Si sono spesi molti soldi"], "extra": ["è", "speso"], "why": "Matches soldi."}
+]}
