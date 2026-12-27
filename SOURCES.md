@@ -4,6 +4,7 @@
 |---|---|---|---|
 | Word forms, gender, participles, conjugations, pronunciation | Wiktionary, extracted by [Kaikki.org](https://kaikki.org/dictionary/Italian/) | CC BY-SA 4.0 / GFDL | Every inflected form in `docs/content/words.json`. Stress marks inside words are removed, as in normal Italian spelling. |
 | Example sentences and translations | [Tatoeba](https://tatoeba.org) contributors | CC BY 2.0 FR | 2,446 of the 3,137 word examples, each read before use. In 248 of them the subject pronoun was dropped, as Italian normally does (*Io ho paura* became *Ho paura*). Each entry keeps its number: `tatoeba:3006253` is https://tatoeba.org/sentences/show/3006253 |
+| Second example sentences and translations | [Tatoeba](https://tatoeba.org) contributors | CC BY 2.0 FR | 2,550 sentences in `docs/content/examples.json`, one each for 2,550 words. The number after each is its Tatoeba number. |
 | Word frequency | [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave, from OpenSubtitles 2018 | CC BY-SA 4.0 (content) | `rank`, which helps decide what comes up first |
 | Scheduling | [ts-fsrs 6.0.1](https://github.com/open-spaced-repetition/ts-fsrs), FSRS-6 | MIT | `docs/vendor/ts-fsrs.umd.js`, unmodified |
 
@@ -21,7 +22,7 @@ Used only to check the data, not included in the app:
 - The 14 conversations and 18 story prompts in `docs/content/talks.json`. Written by Claude and not reviewed by a native speaker.
 - Which other tenses also work in each verb sentence (`pipeline/curated/also.txt`). Judged by Claude, not a native speaker.
 - The rules and mix-up explanations in `docs/content/rules.json`. Also written by Claude and not reviewed by a native speaker.
-- 76 of the 525 practice sentences in `docs/content/context.json` (73 for verbs, 3 for words), marked `"src":"app"`. The other 449 are from Tatoeba.
+- 1,406 of the 1,855 practice sentences in `docs/content/context.json` (1,403 of 1,755 for verbs, 3 of 100 for words), marked `"src":"app"`. Written by Claude and not reviewed by a native speaker. The other 449 are from Tatoeba.
 - 691 of the 3,137 example sentences in `docs/content/words.json`, marked `"src":"app"`, where Tatoeba had nothing suitable. Written by Claude and not reviewed by a native speaker.
 
 ## Considered and not used
