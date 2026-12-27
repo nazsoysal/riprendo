@@ -1,9 +1,9 @@
-import { buildCards, exercise, grammarExercise, playable, knownForms, patternName, withArticle, whenEx, formEx, tableEx, TENSE, LEVELS } from './cards.js';
+import { buildCards, exercise, grammarExercise, playable, knownForms, patternName, withArticle, examples, whenEx, formEx, tableEx, TENSE, LEVELS } from './cards.js';
 import * as VB from './verbs.js';
 import { makeIndex, explain, mixUps, tenseMix, buildRule, unfair, NAME } from './diagnose.js';
 import { skill, wordStep, floorOf, STEPS } from './level.js';
 import { review, fresh, seeded, DAY } from './srs.js';
-import { status, nextCard, learnPace, plan, weakSpots, PACE0 } from './session.js';
+import { status, nextCard, frontier, missedIds, TRIES, learnPace, plan, weakSpots, PACE0 } from './session.js';
 import * as P from './placement.js';
 import * as store from './store.js';
 import { run, esc, mixed, compare, strip15 } from './runner.js';
@@ -12,14 +12,14 @@ import { strip as unaccent } from './check.js';
 import { slips as findSlips, mark, unpack } from './slips.js';
 import { tell } from './tell.js';
 import * as N from './standing.js';
-export const VERSION = '0.8';
+export const VERSION = '0.9';
 const $ = s => document.querySelector(s), app = $('#app'), S = store.state, K = S.kv; let C, D, cards, known, busy = false, page = 'today';
 const kv = k => S.kv[k], today = (t = Date.now()) => { const d = new Date(t - 4 * 36e5); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }; // the day turns over at 4 am
 const secsGoal = () => (kv('minutes') || 15) * 60, pace = () => ({ ...PACE0, ...(kv('pace') || {}) }), day = () => { const d = kv('day'); return d?.date === today() ? d : { date: today(), used: { words: 0, forms: 0, grammar: 0, talk: 0 }, newUsed: 0, goal: secsGoal() }; };
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0), min = s => Math.round(s / 60);
 const lastDay = () => { const L = S.log; return L.length ? L[L.length - 1].t : null; };
 const standalone = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches, isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const stat = () => status(cards, S.cards, Date.now(), { secs: secsGoal(), pace: pace(), lastDay: lastDay(), open: VB.opened(vst(), focusVerb()) });
+const stat = () => status(cards, S.cards, Date.now(), { secs: secsGoal(), pace: pace(), lastDay: lastDay(), open: VB.opened(vst(), focusVerb()), today: { words: day().newWords, easy: day().easy, spot: day().spot }, front: frontier(cards, S.log), slipped: missedIds(S.log), worn: c => Math.min(...playable(c.g).map(e => seenG()[c.g.id + '#' + e.id]?.n || 0)) });
 const rebuild = () => { cards = buildCards(C, S.custom); known = knownForms(C); D = makeIndex(C); };
 const why = (x, g) => explain(x, g, D), cap = s => s[0].toUpperCase() + s.slice(1);
 const vst = () => S.kv.verbs ||= {}, allVerbs = () => C.words.filter(w => C.context.verbs[w.id]).sort((a, b) => a.rank - b.rank), focusVerb = () => VB.focus(allVerbs(), vst(), kv('focus')), chk = () => S.kv.vcheck ||= { hist: [] }, checking = () => !chk().done;
@@ -93,7 +93,7 @@ function CheckRun() {
   if (!checking()) store.set('vcheck', { hist: [] }); busy = true; const N = 21; let i = chk().hist.length;
   run(app, { known, explain: why, rate: 'next', strip: () => Array.from({ length: N }, (_, k) => `<i style="--f:${k < i - 1 ? 1 : 0};--c:var(--saffron)"></i>`).join(''), left: () => i < N ? `${i}/${N}` : 'Nearly there',
     next() { i++; return probeItem(); },
-    onDone({ item, g, secs }) { if (item.ex.skey) markG(item.ex.skey); tally(item, g, secs); },
+    onDone({ item, g, secs }) { sawIt(item.ex); tally(item, g, secs); },
     onQuit() { busy = false; go('verbs'); },
     onEnd() { busy = false; if (checking()) finishCheck(); const L = snap(); app.innerHTML = `<div class="run"><div class="end" style="padding-top:calc(var(--st) + 28px)">${found()}${levelUp(L)}</div><div class="foot"><button class="btn" id="ok">${focusVerb() ? 'See my first gap' : 'Finish'}</button></div></div>`; $('#ok').onclick = () => go('verbs'); } });
 }
@@ -104,14 +104,18 @@ function Verbs() {
   show(`<main class="page"><h1>Verbs</h1>${checking() ? `<p class="q" style="margin-top:14px">First, find your level</p><p class="muted" style="margin:8px 0 18px">About 4 minutes. It checks each tense on its own, regular and irregular verbs separately, so it can find gaps anywhere. Each question uses a different verb. What you know gets skipped.</p><button class="btn" data-act="check">${chk().hist.length ? 'Carry on finding my level' : 'Find my level'}</button>` : w ? `<p class="muted">Your verbs: ${about()}. Working on</p><button class="hero" data-word="${w.id}"><span lang="it">${esc(w.it)}</span><span>${esc(w.en.join('; '))}</span></button>${ladder(w, T)}<p class="small muted" style="margin:10px 0 16px"><b>When</b> is choosing the right tense for a sentence. <b>Form</b> is writing it correctly.</p><button class="btn" data-act="verb">Work on ${esc(w.it)}</button><button class="btn quiet" style="margin-top:10px" data-word="${w.id}">See all its tables</button>` : `<p>Your verbs: ${about()}. You know all ${L.length} here in all seven tenses. Reviews will keep them fresh.</p>`}
   <h2>${done} of ${L.length} known</h2><div class="list">${L.map(x => { const n = VB.count(vs, x.id), d = VB.isDone(vs, x.id); return `<button class="row" data-word="${x.id}"><span><span lang="it">${esc(x.it)}</span><br><span class="muted">${esc(x.en[0])}</span></span><span class="r">${d ? n < 7 ? 'Needs a refresh' : vs[x.id].done ? 'Mastered' : 'Known' : x === w && !checking() ? 'Now' : n ? `${n} of 7` : ''}</span></button>`; }).join('')}</div>${checking() ? '' : `<h2>Your tenses</h2>${standing()}<button class="btn quiet" style="margin-top:16px" data-act="check">Check my level again</button>`}</main>`);
 }
+const dawn = () => { const d = new Date(Date.now() - 4 * 36e5); d.setHours(4, 0, 0, 0); return +d; }; // when today began
+// all: you asked for this verb, so it may use every sentence it has today
+const restToday = (w, all) => { const s = seenG(), t = dawn(); return T => { const h = VB.had(C.context, w, T, s, t); return all ? h.n >= h.of : VB.rested(C.context, w, T, s, t); }; };
 const T2 = ['io', 'tu', 'lui / lei', 'noi', 'voi', 'loro'];
 const study = (w, T) => { const r = VB.row(w, T), s = C.context.verbs[w.id][T][0], n = VB.count(vst(), w.id); return `<div class="lesson"><p class="ask"><span lang="it" style="font-size:22px;color:var(--ink)">${esc(w.it)}</span> · tense ${VB.LADDER.indexOf(T) + 1} of 7</p><p class="q">${cap(NAME[T])}</p><p style="margin-top:12px">${mixed(D.rules.tenses[T].use)}</p><table class="forms grid"><tbody>${r.row.map((f, i) => `<tr><th>${T2[i]}</th><td lang="it" class="${r.irr.includes(i) ? 'irr' : ''}">${esc(f)}${r.alt[i][0] ? `<span class="muted">, ${esc(r.alt[i][0])}</span>` : ''}</td></tr>`).join('')}</tbody></table>${r.irr.length ? '<p class="small muted" style="margin-top:8px">Irregular forms are in colour.</p>' : ''}<p style="margin-top:14px">${mixed(buildRule(w, T, D.rules))}</p><div class="ex"><p lang="it">${esc(s.it)}</p><p class="muted">${esc(s.en)}</p></div></div>`; };
-function verbItems(w) {
-  const s = VB.step(w, vst()); if (!s) return []; const T = s.T, card = cards.get(VB.formId(w, T));
+function verbItems(w, all) {
+  const say = T => { const s = seenG(), t = dawn(); return VB.sentence(C.context, w, T, s, Math.random, t - VB.GAP) || VB.sentence(C.context, w, T, s, Math.random, t) || VB.sentence(C.context, w, T, s); };
+  const rest = restToday(w, all), s = VB.step(w, vst(), Math.random, rest) || (all && VB.step(w, vst())); if (!s) return []; const T = s.T, card = cards.get(VB.formId(w, T));
   if (s.type === 'study') return [{ info: study(w, T), btn: 'Fill it in from memory', card, v: { w, T, part: 'seen' } }];
-  if (s.type === 'try') return [{ card, auto: true, ex: formEx(w, T, VB.sentence(C.context, w, T, seenG())), v: { w, T, part: 'try' } }];
+  if (s.type === 'try') return [{ card, auto: true, ex: formEx(w, T, say(T)), v: { w, T, part: 'try' } }];
   if (s.type === 'table') return [{ card, auto: true, ex: tableEx(w, T, s.blanks), v: { w, T, part: 'tab', full: s.blanks.length === 6 } }];
-  const x = VB.sentence(C.context, w, T, seenG()), a = { card: cards.get(VB.useId(w, T)), auto: true, ex: whenEx(w, T, x), v: { w, T, part: 'use' } };
+  const x = say(T), a = { card: cards.get(VB.useId(w, T)), auto: true, ex: whenEx(w, T, x), v: { w, T, part: 'use' } };
   return s.decoy ? [a] : [a, { card, auto: true, ex: { ...formEx(w, T, x, true), skey: null }, v: { w, T, part: 'form', after: a } }];
 }
 // Saves one step on a verb. Returns a screen to show when the whole verb is mastered.
@@ -135,8 +139,8 @@ const echo = (c, ok) => { const T = c.kind === 'pp' ? 'passatoProssimo' : c.tens
 function VerbRun(w = focusVerb(), n = 12) {
   if (!w) return Verbs(); busy = true; let q = [], i = 0, ok = 0, tot = 0; const from = VB.count(vst(), w.id);
   run(app, { known, explain: why, rate: 'next', strip: () => Array.from({ length: n }, (_, k) => `<i style="--f:${k < i - 1 ? 1 : 0};--c:var(--saffron)"></i>`).join(''), left: () => `${Math.min(i, n)}/${n}`,
-    next() { if (q.length) { if (!q[0].v) return q.shift(); i++; return q.shift(); } if (i >= n || VB.isDone(vst(), w.id)) return null; q = verbItems(w); i++; return q.shift() || null; },
-    onDone({ item, g, secs }) { if (!item.v) return; if (g.kind !== 'info') { tot++; if (g.ok) ok++; if (item.ex.skey) markG(item.ex.skey); } const m = tally(item, g, secs); if (m) q = [m]; },
+    next() { if (q.length) { if (!q[0].v) return q.shift(); i++; return q.shift(); } if (i >= n || VB.isDone(vst(), w.id)) return null; q = verbItems(w, true); i++; return q.shift() || null; },
+    onDone({ item, g, secs }) { if (!item.v) return; if (g.kind !== 'info') { tot++; if (g.ok) ok++; sawIt(item.ex); } const m = tally(item, g, secs); if (m) q = [m]; },
     onQuit() { busy = false; snap(); go('verbs'); },
     onEnd() { busy = false; const L = snap(), c = VB.count(vst(), w.id); app.innerHTML = `<div class="run"><div class="end" style="padding-top:calc(var(--st) + 28px)"><h1 lang="it">${esc(w.it)}</h1><p class="q">${ok} of ${tot} right. ${c} of 7 tenses known${c > from ? `, ${c - from} of them just now` : ''}.</p>${levelUp(L)}<p style="height:18px"></p>${ladder(w)}</div><div class="foot"><button class="btn" id="ok">Finish</button>${VB.isDone(vst(), w.id) ? '' : '<button class="link center" style="width:100%" id="more">Keep going</button>'}</div></div>`; $('#ok').onclick = () => go('verbs'); if ($('#more')) $('#more').onclick = () => VerbRun(w); } });
 }
@@ -152,6 +156,7 @@ function chart(H) {
 const pct = x => Math.round(x * 100) + '%', ago = t => { const d = Math.round((new Date(iso() + 'T12:00') - new Date(iso(t) + 'T12:00')) / DAY); return d < 1 ? 'today' : d === 1 ? 'yesterday' : d < 14 ? `${d} days ago` : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
 const VERDICT = { solid: 'Solid', patchy: 'Patchy', weak: 'Weak' }, ORDER = ['known', 'nearly', 'missed', 'untested'];
 const split = x => `<i class="split" aria-hidden="true">${ORDER.map(k => x[k] ? `<b class="s-${k}" style="flex:${x[k]}"></b>` : '').join('')}</i>`;
+const newFrom = () => { const f = frontier(cards, S.log), a = LEVELS[f.mean], b = LEVELS[f.prod]; return `<p style="margin-top:18px">New words now come mostly from <b>${a}</b>${a === b ? '' : ` to understand and <b>${b}</b> to say`}. This moves up as you get words right the first time.</p>`; };
 function Progress() {
   page = 'progress'; from = null; const s = snap(), now = Date.now(), X = N.standing(cards, S.cards, S.log, chk().hist, now), W = N.lately(X.E, S.log, now), weakL = weakSpots(S.log, now).slice(0, 3), gap = N.gaps(cards, S.cards, X.E, now), left = Math.ceil(floorOf(s.now + 1) - s.points), nm = NAME;
   // Three plain lists first; the squares below show the detail
@@ -164,7 +169,7 @@ function Progress() {
   ${gap.left ? `<button class="btn" data-act="gaps">Test what's missing</button><p class="small muted" style="margin-top:8px">12 questions on things you haven't been asked. About ${Math.ceil(gap.left / 12)} ${gap.left > 12 ? 'rounds fill' : 'round fills'} every blank.</p>` : ''}
   ${weakL.length ? `<h2>Work on these first</h2><div class="list">${weakL.map(w => `<button class="row" data-weak="${w.p}"><span>${esc(patternName(w.p, C))}</span><span class="r">${pct(w.rate)} wrong</span></button>`).join('')}</div>` : ''}
   <h2>By level</h2><p class="small muted">How often you get it right first time. Tap a square to see what's in it.</p>${X.map.map(r => `<h3>${r.name}</h3><div class="cells">${r.cells.map(c => `<button class="v-${c.v || 'none'}" data-area="${r.k}|${c.level}" aria-label="${r.name}, ${c.level}: ${c.v ? `${VERDICT[c.v]}, ${pct(c.rate)} right` : 'too few answers'}, ${c.asked} of ${c.total} asked"><small>${c.level}</small><b>${c.v ? pct(c.rate) : '?'}</b></button>`).join('')}</div>`).join('')}
-  <p class="legend">${[['solid', 'Solid, 85% up'], ['patchy', 'Patchy, 60% up'], ['weak', 'Weak'], ['none', 'Too few answers']].map(([k, t]) => `<span><i class="dot v-${k}"></i>${t}</span>`).join('')}</p>
+  <p class="legend">${[['solid', 'Solid, 85% up'], ['patchy', 'Patchy, 60% up'], ['weak', 'Weak'], ['none', 'Too few answers']].map(([k, t]) => `<span><i class="dot v-${k}"></i>${t}</span>`).join('')}</p>${newFrom()}
   <h2>Verb tenses</h2>${checking() && !X.verbs.some(r => r.v) ? `<p class="muted">Not checked yet.</p><button class="btn quiet" style="margin-top:12px" data-act="check">Find my verb level</button>` : `<table class="forms tense"><thead><tr><th></th><th>Regular</th><th>Irregular</th></tr></thead><tbody>${X.verbs.map(r => `<tr><th>${cap(nm[r.T])}</th>${[r.reg, r.hard].map(h => `<td><i class="dot v-${tc(h)}"></i>${T(h)}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="small muted" style="margin-top:8px">From sentences where nothing told you which tense to use. Irregular includes verbs that take <span lang="it">essere</span> in the passato prossimo.</p>`}
   <h2>Forms and phrases</h2><div class="list">${X.forms.map(r => `<button class="row" data-area="${r.k}|"><span class="grow">${r.name}<br><span class="small muted">${r.asked ? `${r.asked} asked, ${pct(r.rate)} right` : 'Not tested'}</span></span><span class="r"><i class="dot v-${r.v || 'none'}"></i>${r.v ? VERDICT[r.v] : "Can't tell"}</span></button>`).join('')}</div>
   <h2>The last seven days</h2><table class="forms tense"><thead><tr><th></th><th>Last 7</th><th>7 before</th></tr></thead><tbody>${[['Days studied', x => x.days], ['Answers', x => x.answers], ['Right first time', x => x.rate === null ? 'None' : pct(x.rate)]].map(([t, f]) => `<tr><th>${t}</th><td>${f(W.now)}</td><td>${f(W.before)}</td></tr>`).join('')}</tbody></table>${W.gained.length ? `<h3>${W.gained.length} things right for the first time</h3><div class="chips">${uniq(W.gained)}</div>` : ''}${W.lost.length ? `<h3>${W.lost.length} you'd had right before, and missed</h3><div class="chips">${uniq(W.lost)}</div>` : ''}
@@ -225,7 +230,7 @@ function Word(id) {
   if (n) h += `<table class="forms"><tbody>${row('Gender', `<span style="font:inherit;font-family:var(--en);font-weight:500">${{ m: 'masculine', f: 'feminine', mf: 'masculine or feminine' }[n.g]}</span>`)}${row('Singular', esc(A(n.def, w.it)))}${row('With un', esc(A(n.indef, w.it)))}${n.double ? n.double.map(d => row('Plural', `${esc(A(d.def, d.it))}<br><span class="small muted" style="font-family:var(--en);font-weight:500">${esc(d.en)}</span>`, 1)).join('') : n.noPl ? row('Plural', '<span style="font:inherit;font-family:var(--en);font-weight:500">rarely used</span>') : row('Plural', esc(A(n.plDef, n.pl)) + (n.fpl && n.fpl !== n.pl ? `, le ${esc(n.fpl)}` : '') + (n.plAlt ? ` (also ${n.plAlt.map(esc)})` : ''), n.pat.some(p => p !== 'art-lo-gli'))}${n.fem ? row('Feminine', esc(n.fem)) : ''}</tbody></table>${n.pat.length ? `<p class="small muted" style="margin-top:8px">${n.pat.map(p => patternName(p, C)).join(' · ')}</p>` : ''}`;
   if (a) h += `<table class="forms"><tbody>${['Masculine', 'Feminine', 'Masc. plural', 'Fem. plural'].map((k, i) => row(k, esc(a.f[i]))).join('')}${a.comp ? row('Comparative', `${esc(a.comp.c)} (${esc(a.comp.c2)})`, 1) + row('Superlative', `${esc(a.comp.s)} (${esc(a.comp.s2)})`, 1) : ''}</tbody></table>${a.pre ? `<p class="why">${esc(a.pre.rule)}</p>` : ''}`;
   if (v) h += `<table class="forms"><tbody>${row('Auxiliary', v.aux === 'both' ? 'avere, essere' : v.aux)}${row('Participle', esc(v.pp), v.ppIrr)}${row('Gerund', esc(v.ger), v.gerIrr)}${v.preps.map(p => row('Followed by', `${esc(p.p)}<br><span class="small muted" style="font-family:var(--en);font-weight:500">${esc(p.en)}</span>`)).join('')}</tbody></table>${v.auxNote ? `<p class="why">${esc(v.auxNote)}</p>` : ''}${C.context.verbs[w.id] ? `<h2>Your progress</h2>${ladder(w)}<p style="height:14px"></p><button class="btn" data-master="${w.id}">${focusVerb()?.id === w.id ? 'Work on it' : VB.isDone(vst(), w.id) ? 'Refresh it' : 'Make this my verb'}</button>` : ''}<h2>Tables</h2><p class="small muted">Tenses that are easy to mix up sit side by side. Irregular forms are in colour.</p>${[['presente', 'congPresente'], ['imperfetto', 'congImperfetto'], ['futuro', 'condizionale'], ['passatoProssimo', 'passatoRemoto']].map(([a, b]) => `${compare(w, a, b)}<div class="fillrow">${[a, b].filter(T => VB.LADDER.includes(T)).map(T => `<button class="chip" data-table="${w.id}|${T}">Fill in: ${NAME[T]}</button>`).join('')}</div>`).join('')}${v.conj.imperativo ? `<h2>Imperative</h2><table class="forms grid"><tbody>${v.conj.imperativo.map((f, i) => row(IMP[i], esc(f) + (v.alt?.imperativo?.[i] ? `, ${v.alt.imperativo[i].map(esc).join(', ')}` : ''), v.irr.imperativo?.includes(i))).join('')}</tbody></table>` : ''}`;
-  show(`<main class="page word">${v && page === 'verbs' ? backTo('verbs', 'Verbs') : backTo('library', 'Words')}<h1>${esc(withArticle(w))}</h1><p class="sub" style="margin:0">${esc(w.en.join('; '))}</p><p class="muted small" style="margin-top:6px">${{ noun: 'Noun', verb: 'Verb', adj: 'Adjective', adv: 'Adverb', conj: 'Conjunction', prep: 'Preposition', pron: 'Pronoun', det: 'Determiner', num: 'Number', intj: 'Interjection' }[w.pos]} · ${w.level} · ${esc(w.topic)}${w.ipa ? ' · ' + esc(w.ipa) : ''}</p>${v ? '' : (n => n ? `<p class="small" style="margin-top:10px">Step ${n} of 5: ${STEPS[n - 1].toLowerCase()}</p>` : '')(wordStep(w.id, S.cards))}${w.false ? `<div class="warn"><b>False friend.</b> ${esc(w.false)}</div>` : ''}${(w.confuse || []).map(c => `<div class="warn"><b>Easily confused with ${esc(c[0])}.</b> ${esc(c[1])}.</div>`).join('')}${w.note ? `<p class="why">${esc(w.note)}</p>` : ''}<div class="ex"><p lang="it">${esc(w.ex.it)}</p><p class="muted">${esc(w.ex.en)}</p></div>${h}${shown(w)}</main>`);
+  show(`<main class="page word">${v && page === 'verbs' ? backTo('verbs', 'Verbs') : backTo('library', 'Words')}<h1>${esc(withArticle(w))}</h1><p class="sub" style="margin:0">${esc(w.en.join('; '))}</p><p class="muted small" style="margin-top:6px">${{ noun: 'Noun', verb: 'Verb', adj: 'Adjective', adv: 'Adverb', conj: 'Conjunction', prep: 'Preposition', pron: 'Pronoun', det: 'Determiner', num: 'Number', intj: 'Interjection' }[w.pos]} · ${w.level} · ${esc(w.topic)}${w.ipa ? ' · ' + esc(w.ipa) : ''}</p>${v ? '' : (n => n ? `<p class="small" style="margin-top:10px">Step ${n} of 5: ${STEPS[n - 1].toLowerCase()}</p>` : '')(wordStep(w.id, S.cards))}${w.false ? `<div class="warn"><b>False friend.</b> ${esc(w.false)}</div>` : ''}${(w.confuse || []).map(c => `<div class="warn"><b>Easily confused with ${esc(c[0])}.</b> ${esc(c[1])}.</div>`).join('')}${w.note ? `<p class="why">${esc(w.note)}</p>` : ''}${examples(w).map(x => `<div class="ex"><p lang="it">${esc(x.it)}</p><p class="muted">${esc(x.en)}</p></div>`).join('')}${h}${shown(w)}</main>`);
 }
 function Own(id) {
   const u = S.custom.find(x => x.id === id) || { it: id ? '' : query, en: '', note: '' };
@@ -244,7 +249,7 @@ function Settings() {
 }
 function ImportAsk(text) {
   let b; try { b = JSON.parse(text); } catch { /* importText reports it */ }
-  const doit = async r => { try { const n = await store.importText(text, r); rebuild(); await welcome(); theme(); go('settings'); toast(`Imported ${n.cards} cards and ${n.log} reviews`); } catch (e) { go('settings'); toast(e.message, null, null, 9000); } };
+  const doit = async r => { try { const n = await store.importText(text, r); rebuild(); await welcome(); moreVerbs(); theme(); go('settings'); toast(`Imported ${n.cards} cards and ${n.log} reviews`); } catch (e) { go('settings'); toast(e.message, null, null, 9000); } };
   if (!S.log.length && !S.custom.length || !b?.cards) return doit(true);
   show(`<main class="page"><h1>Import this backup?</h1><p>It was saved on ${esc((b.exportedAt || '').slice(0, 10))} and holds ${b.log?.length || 0} reviews. This phone has ${S.log.length}.</p><p style="height:20px"></p><button class="btn" id="mg">Combine both</button><p class="small muted" style="margin:8px 0 18px">Keeps the most recent review of every card.</p><button class="btn quiet" id="rp">Replace what's on this phone</button><p class="small muted" style="margin-top:8px">Progress made since that backup will be lost.</p><button class="link" data-go="settings">Cancel</button></main>`);
   $('#mg').onclick = () => doit(false); $('#rp').onclick = () => doit(true);
@@ -263,32 +268,34 @@ async function log(c, rating, g, secs, schedule = true) {
   const now = Date.now(), old = S.cards.get(c.id), rec = schedule ? review(old || fresh(c.id, now), rating, now) : null;
   store.saveReview(rec, entry(c, rating, g, secs)); if (g?.kind === 'accent') store.saveReview(null, { t: now + 1, id: c.id, r: 1, p: ['accents'], u: g.val, a: g.answer }); return rec;
 }
+const sawIt = x => { for (const k of [x?.skey, x?.wkey]) if (k) markG(k); };
 const seenG = () => kv('gseen') || {}, markG = k => { const s = seenG(); s[k] = { n: (s[k]?.n || 0) + 1, t: Date.now() }; store.set('gseen', s); };
 function grammarSet(c, n = 3) { const seen = { ...seenG() }, L = []; for (let i = 0; i < n; i++) { const ex = exercise(c, 0, Math.random, seen); seen[ex.gkey] = { n: (seen[ex.gkey]?.n || 0) + 1 }; L.push(ex); } return L; }
 const setRating = R => { const bad = R.filter(x => !x.ok).length; return bad === 0 ? (R.every(x => x.sug === 4) ? 4 : 3) : bad === 1 ? 2 : 1; };
 function Session(extra = 0) {
   busy = true; const d = structuredClone(day()), goal = Math.max(secsGoal(), sum(d.used) + extra), st = stat(), t0 = sum(d.used), doneS = new Set(), slips = []; let P0 = pace(), again = [], last = null, q = [], results = [], kind = 'words', turn = 0, n = 0, right = 0, newN = 0, setSecs = 0;
-  const base = goal, save = () => store.set('day', d), miss = {}, reread = new Set(); // reread: topics whose lesson comes back after a slip. miss: three misses and a verb rests until the next session
-  const mine = () => VB.focus(allVerbs().filter(w => (miss[w.id] || 0) < 3), vst(), kv('focus')) || focusVerb();
+  const base = goal, save = () => store.set('day', d), miss = {}, tries = {}, reread = new Set(); // reread: topics whose lesson comes back after a slip. miss: three misses and a verb rests until the next session
+  const mine = () => VB.focus(allVerbs().filter(w => (miss[w.id] || 0) < 3 && VB.step(w, vst(), Math.random, restToday(w))), vst(), kv('focus'));
   run(app, {
     known, explain: why, strip: x => strip15(d.used, x, kind, base), left: x => { const l = goal - sum(d.used) - x; return l > 90 ? min(l) + ' min' : l > 0 ? Math.ceil(l) + ' s' : 'Last one'; },
     next() {
       if (q.length) return q.shift();
-      const x = nextCard(st, { used: d.used, secs: goal, pace: P0, done: doneS, again, newUsed: d.newUsed, now: Date.now(), last, focus: checking() || focusVerb() ? { turn } : null }); if (!x) return null;
+      const x = nextCard(st, { used: d.used, secs: goal, pace: P0, done: doneS, again, newUsed: d.newUsed, now: Date.now(), last, focus: checking() || mine() ? { turn } : null }); if (!x) return null;
       if (x.verb) { turn++; kind = 'forms'; const p = checking() && probeItem(); q = p ? [p] : verbItems(mine()); return q.shift(); }
-      const c = cards.get(x.id), rec = S.cards.get(x.id); kind = c.cat; if (kind === 'forms') turn++; last = x.id; if (x.again) again = again.filter(a => a.id !== x.id); if (x.fresh) { d.newUsed++; newN++; } doneS.add(x.id);
+      const c = cards.get(x.id), rec = S.cards.get(x.id); kind = c.cat; if (kind === 'forms') turn++; last = x.id; if (x.again) again = again.filter(a => a.id !== x.id); if (x.fresh) { d.newUsed++; newN++; if (kind === 'words') d.newWords = (d.newWords || 0) + 1; } const ck = !doneS.has(x.id) && st.checkOf.get(x.id); if (ck) d[ck] = (d[ck] || 0) + 1; doneS.add(x.id);
       if (c.kind === 'grammar') { results = []; setSecs = 0; const L = grammarSet(c).map((ex, i, A) => ({ card: c, ex, last: i === A.length - 1, sug: g => i === A.length - 1 ? setRating([...results, g]) : g.sug })); if ((x.fresh && !rec && !c.refresher) || reread.delete(c.id)) L[0].lesson = lessonHtml(c.g); else if (!rec) L[0].quick = true; q = L.slice(1); return L[0]; }
-      return { card: c, ex: exercise(c, rec?.reps || 0, Math.random, seenG(), rec) };
+      const ex = exercise(c, rec?.reps || 0, Math.random, seenG(), rec, dawn() - VB.GAP);
+      return { card: c, ex };
     },
     onDone({ item, rating, g, secs }) {
-      const c = item.card, s = Math.min(150, secs + (item.read || 0)); d.used[c.cat] += s; save(); if (item.ex?.skey) markG(item.ex.skey);
+      const c = item.card, s = Math.min(150, secs + (item.read || 0)); d.used[c.cat] += s; save(); sawIt(item.ex);
       if (item.v) { if (g.kind !== 'info') { n++; if (g.ok) right++; if (g.val && !g.ok && item.ex.mode === 'type') slips.push([g.val, g.answer]); } if (item.v.part === 'form' && !g.ok) miss[item.v.w.id] = (miss[item.v.w.id] || 0) + 1; const m = tally(item, g, s); if (m) q = [m]; return; }
       if (g.kind === 'info') return;
       if (g.val && !g.ok && !item.ex.enOpts) slips.push([g.val, g.answer]);
       if (g.kind !== 'self') echo(c, g.ok);
       if (c.kind === 'grammar') { results.push(g); setSecs += s; markG(item.ex.gkey); n++; if (g.ok) right++; if (item.quick && results.length === 1) q.forEach(x => x.quick = true); if (!g.ok && item.quick && q.length) { q[0].lesson = lessonHtml(c.g); q.forEach(x => x.quick = false); } else if (!g.ok && (item.quick || results.filter(x => !x.ok).length > 1)) reread.add(c.id); if (!item.last) { store.saveReview(null, entry(c, g.ok ? 3 : 1, g, s)); return; } P0 = learnPace(P0, 'grammar', setSecs); log(c, rating, g, s); store.set('pace', P0); return; }
       n++; if (rating > 1) right++; P0 = learnPace(P0, c.cat, s); store.set('pace', P0);
-      log(c, rating, g, s); const r = S.cards.get(c.id); if (r && r.due - Date.now() < 9e5) again.push({ id: c.id, at: r.due });
+      log(c, rating, g, s); const r = S.cards.get(c.id); tries[c.id] = (tries[c.id] || 0) + 1; if (r && r.due - Date.now() < 9e5 && tries[c.id] < TRIES) again.push({ id: c.id, at: r.due });
     },
     onQuit() { busy = false; snap(); Today(); },
     onEnd() {
@@ -303,7 +310,7 @@ function Drill(items, { timed = false, back = Practice, end = null } = {}) {
   if (!items.length) return toast('Nothing to practise here yet'); busy = true; const total = items.filter(x => !x.info).length; let i = items.length - total ? -1 : 0, ok = 0; const Q = [...items]; const slips = [];
   run(app, { known, explain: why, timed, rate: 'next', strip: () => Array.from({ length: total }, (_, k) => `<i style="--f:${k < i - 1 ? 1 : 0};--c:var(--saffron)"></i>`).join(''), left: () => `${Math.max(1, Math.min(i, total))}/${total}`,
     next: () => { i++; return Q.shift() || null; },
-    onDone({ item, rating, g, secs }) { const c = item.card; if (g.kind === 'info') return; const good = g.kind === 'self' ? rating > 1 : g.ok; item.done?.(good); if (good) ok++; else if (g.val && !item.ex.enOpts) slips.push([g.val, g.answer]); if (item.ex.skey) markG(item.ex.skey); if (c && !item.free && g.kind !== 'self') echo(c, g.ok); if (item.ex.gkey) markG(item.ex.gkey); if (item.test) return tested(c, good, g, secs); const o = c && S.cards.get(c.id); if (c && !item.free) log(c, rating, g, secs, c.kind !== 'grammar' && (!o || Date.now() - (o.last || 0) > DAY / 2)); },
+    onDone({ item, rating, g, secs }) { const c = item.card; if (g.kind === 'info') return; const good = g.kind === 'self' ? rating > 1 : g.ok; item.done?.(good); if (good) ok++; else if (g.val && !item.ex.enOpts) slips.push([g.val, g.answer]); sawIt(item.ex); if (c && !item.free && g.kind !== 'self') echo(c, g.ok); if (item.ex.gkey) markG(item.ex.gkey); if (item.test) return tested(c, good, g, secs); const o = c && S.cards.get(c.id); if (c && !item.free) log(c, rating, g, secs, c.kind !== 'grammar' && (!o || Date.now() - (o.last || 0) > DAY / 2)); },
     onQuit() { busy = false; snap(); back(); },
     onEnd() { busy = false; snap(); app.innerHTML = `<div class="run"><div class="end" style="padding-top:calc(var(--st) + 40px)"><h1 lang="it">${ok === total ? 'Perfetto.' : ok > total * .6 ? 'Bene.' : 'Ci siamo quasi.'}</h1><p class="q">${end ? end(ok, total) : `${ok} of ${total} right`}</p>${slips.length ? `<table class="forms" style="margin-top:22px"><tbody>${slips.map(s => `<tr><td lang="it"><s style="text-decoration-color:var(--bad)">${esc(s[0])}</s></td><td lang="it">${esc(s[1])}</td></tr>`).join('')}</tbody></table>` : ''}</div><div class="foot"><button class="btn" id="ok">Finish</button></div></div>`; $('#ok').onclick = back; } });
 }
@@ -357,7 +364,7 @@ function Placement() {
   if (!checking()) store.set('vcheck', { hist: [] }); busy = true; const st = P.start(); let used = 0;
   run(app, { known, explain: why, rate: 'next', strip: x => Array.from({ length: 10 }, (_, k) => `<i style="--f:${Math.max(0, Math.min(1, (used + x) / P.LIMIT * 10 - k))};--c:var(--saffron)"></i>`).join(''), left: x => { const l = P.LIMIT - used - x; return l > 60 ? Math.ceil(l / 60) + ' min' : 'Nearly there'; },
     next() { const p = checking() && used < P.LIMIT + 120 && (used > P.LIMIT - 5 || P.verbTurn(st)) && probeItem(); if (p) return p; if (used > P.LIMIT - 5) return null; const c = P.nextItem(st, cards); return c ? { card: c, ex: exercise(c, 0, Math.random, seenG()) } : null; },
-    onDone({ item, rating, g, secs }) { used += secs; const ok = g.kind === 'self' ? rating > 1 : g.ok; P.record(st, item.card, ok); if (item.v) { if (item.ex.skey) markG(item.ex.skey); tally(item, g, secs); return; } if (item.ex.gkey) markG(item.ex.gkey); store.saveReview(null, entry(item.card, ok ? 3 : 1, g, secs)); },
+    onDone({ item, rating, g, secs }) { used += secs; const ok = g.kind === 'self' ? rating > 1 : g.ok; P.record(st, item.card, ok); if (item.v) { sawIt(item.ex); tally(item, g, secs); return; } sawIt(item.ex); if (item.ex.gkey) markG(item.ex.gkey); store.saveReview(null, entry(item.card, ok ? 3 : 1, g, secs)); },
     onQuit() { busy = false; Today(); },
     async onEnd() {
       busy = false; const s = P.seeds(cards, st.hist, Date.now()).filter(c => !S.cards.get(c.id) || S.cards.get(c.id).seeded).filter(c => { const k = cards.get(c.id), T = k.kind === 'pp' ? 'passatoProssimo' : k.tense; return !(['use', 'conj', 'pp'].includes(k.kind) && VB.LADDER.includes(T) && VB.got(VB.get(vst(), k.w.id, T))); }); /* the verb check knows better */ await store.saveCards(s); await store.set('placed', Date.now()); store.set('words', C.words.length); if (!kv('since')) store.set('since', Date.now()); const m = P.summary(st.hist), L = snap();
@@ -395,18 +402,24 @@ async function welcome() {
   if (!kv('placed') || kv('words') === C.words.length) return; const L = P.widen(cards, S.cards, S.log, Date.now()); if (!L) return;
   if (L.length) await store.saveCards(L); await store.set('words', C.words.length);
 }
+// An update brought more verbs to practise: tenses you've shown you know are skipped there too, and you stay on the verb you're on.
+function moreVerbs() {
+  const n = allVerbs().length; if (kv('nverbs') === n) return; if (!checking()) { const w = VB.working(allVerbs(), vst()); if (w && !kv('focus')) store.set('focus', w); assume(VB.apply(vst(), allVerbs(), chk().hist, Date.now())); store.set('verbs', vst()); }
+  store.set('nverbs', n);
+}
 async function boot() {
-  try { const i = await J('content/index.json'), [words, phrases, rules, context, talks, ...grammar] = await Promise.all([J('content/' + i.words), J('content/' + i.phrases), J('content/' + i.rules), J('content/' + i.context), i.talks ? J('content/' + i.talks) : { chats: [], tells: [] }, ...i.grammar.map(g => J(`content/grammar/${g}.json`))]); C = { words, phrases, rules, context, talks, grammar }; }
+  try { const i = await J('content/index.json'), [words, phrases, rules, context, talks, examples, ...grammar] = await Promise.all([J('content/' + i.words), J('content/' + i.phrases), J('content/' + i.rules), J('content/' + i.context), i.talks ? J('content/' + i.talks) : { chats: [], tells: [] }, i.examples ? J('content/' + i.examples).catch(() => ({})) : {}, ...i.grammar.map(g => J(`content/grammar/${g}.json`))]); C = { words, phrases, rules, context, talks, examples, grammar }; }
   catch { app.innerHTML = `<main class="page"><h1>Riprendo couldn't load</h1><p>The first time you open it, you need to be online. Connect, then try again.</p><p style="height:20px"></p><button class="btn" onclick="location.reload()">Try again</button></main>`; return; }
   await store.open(); store.setOnError(() => toast("Your last answer couldn't be saved. Free up space on the phone, then save a backup.", null, null, 0));
   if (!kv('checked03')) { const L = P.sooner([...S.cards.values()], Date.now()); if (L.length) await store.saveCards(L); store.set('checked03', 1); }
-  theme(); rebuild(); await welcome(); forgive(); if (S.cards.size) snap(); Today();
+  theme(); rebuild(); await welcome(); forgive(); moreVerbs(); if (S.cards.size) snap(); Today();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && page === 'today') Today(); });
   if ('serviceWorker' in navigator && isSecureContext) {
-    const had = !!navigator.serviceWorker.controller, r = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => null);
+    let had = !!navigator.serviceWorker.controller; const r = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => null);
     if (!r) { if (!had && navigator.onLine) toast("Riprendo couldn't be saved for offline use yet. It will try again next time.", null, null, 8000); return; }
-    const ready = w => toast('A new version is ready', 'Update', () => w.postMessage('skip'), 0); if (r.waiting && had) ready(r.waiting);
-    r.onupdatefound = () => { const w = r.installing; w.onstatechange = () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ready(w); }; };
+    const ready = w => toast('A new version is ready', 'Update', () => { had = true; w.postMessage('skip'); }, 0); if (r.waiting && had) ready(r.waiting);
+    const watch = w => { if (w) w.onstatechange = () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ready(w); }; };
+    r.onupdatefound = () => watch(r.installing); watch(r.installing); // the download may have started already
     // Browsers can put off looking for a new version, so ask on every launch and on coming back.
     let asked = 0; const ask = () => { if (Date.now() - asked > 6e4 && !document.hidden) { asked = Date.now(); r.update().catch(() => {}); } }; ask(); document.addEventListener('visibilitychange', ask);
     navigator.serviceWorker.oncontrollerchange = () => { if (had) location.reload(); };

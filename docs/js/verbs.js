@@ -25,10 +25,13 @@ export function focus(verbs, vs, chosen) {
   const c = verbs.find(w => w.id === chosen); if (c && !isDone(vs, c.id)) return c;
   return [...verbs].sort((a, b) => a.rank - b.rank).find(w => !isDone(vs, w.id)) || null;
 }
+// The verb you've already started on, so that verbs added in an update don't cut in.
+export const working = (verbs, vs) => verbs.filter(w => !isDone(vs, w.id)).map(w => [Math.max(0, ...LADDER.map(T => vs[w.id]?.[T]).filter(s => s && !s.chk).map(s => s.t || 1)), w.id]).filter(x => x[0]).sort((a, b) => b[0] - a[0])[0]?.[1] || null;
 // Verbs whose cards may appear as new: the current one, those you know, and those already worked on.
 export const opened = (vs, w) => new Set([...Object.keys(vs).filter(id => isDone(vs, id) || LADDER.some(T => vs[id][T] && !vs[id][T].chk)), ...(w ? [w.id] : [])]);
-export function step(w, vs, rnd = Math.random) {
-  const T = LADDER.find(T => !got(get(vs, w.id, T))); if (!T) return null;
+// rest(T): true when a tense has had enough sentences today, so the next open one gets a turn. Null when nothing is left to do now.
+export function step(w, vs, rnd = Math.random, rest = () => false) {
+  const T = LADDER.find(T => !got(get(vs, w.id, T)) && !rest(T)); if (!T) return null;
   const s = get(vs, w.id, T);
   if (!s.tab && !s.seen) return { type: s.tried ? 'study' : 'try', T };
   if (s.tab < 2) {
@@ -36,7 +39,7 @@ export function step(w, vs, rnd = Math.random) {
     const a = Math.floor(rnd() * 2); return { type: 'table', T, blanks: all.filter(i => i % 2 === a) }; // half the table first
   }
   // If every sentence used the tense you are studying, "which tense?" would answer itself. So some don't.
-  if (s.use < need(s) && rnd() < 0.4) { const o = LADDER.filter(x => x !== T); return { type: 'context', T: o[Math.floor(rnd() * o.length)], decoy: true }; }
+  if (s.use < need(s) && rnd() < 0.4) { const o = LADDER.filter(x => x !== T && !rest(x)); if (o.length) return { type: 'context', T: o[Math.floor(rnd() * o.length)], decoy: true }; }
   return { type: 'context', T };
 }
 // part: 'probe' (level check) | 'try' | 'seen' | 'tab' | 'use' | 'form'. Returns what was just achieved, if anything.
@@ -52,9 +55,14 @@ export function record(vs, w, T, part, ok, { full = true, now = 0 } = {}) {
   if (!v.done && !was && LADDER.every(T => got(get(vs, w.id, T)))) { v.done = now || 1; return { done: true }; }
   return got(v[T]) && !was ? { got: T } : null;
 }
-// A verb sentence you haven't had lately.
-export function sentence(ctx, w, T, seen = {}, rnd = Math.random) {
-  const L = (ctx?.verbs[w.id]?.[T] || []).map((s, i) => ({ s, k: `v:${w.id}:${T}:${i}` })), n = L.map(x => seen[x.k]?.n || 0), m = Math.min(...n), P = L.filter((_, i) => n[i] === m);
+// How many of a tense's sentences you've had since a moment (this morning), and how many there are.
+export const had = (ctx, w, T, seen, since) => { const L = ctx?.verbs[w.id]?.[T] || []; return { n: L.filter((_, i) => seen[`v:${w.id}:${T}:${i}`]?.t >= since).length, of: L.length }; };
+// Four sentences of one tense of one verb is enough for a day, and none comes back within four days: the tense waits, and another gets a turn.
+export const GAP = 3 * 864e5;
+export const rested = (ctx, w, T, seen, since) => { const h = had(ctx, w, T, seen, since), g = had(ctx, w, T, seen, since - GAP); return h.n >= 4 || g.n >= g.of; };
+// A verb sentence you haven't had lately. With since: null rather than one you've already had since then.
+export function sentence(ctx, w, T, seen = {}, rnd = Math.random, since = 0) {
+  const L = (ctx?.verbs[w.id]?.[T] || []).map((s, i) => ({ s, k: `v:${w.id}:${T}:${i}` })).filter(x => !since || !(seen[x.k]?.t >= since)), n = L.map(x => seen[x.k]?.n || 0), m = Math.min(...n), A = L.filter((_, i) => n[i] === m).sort((a, b) => (seen[a.k]?.t || 0) - (seen[b.k]?.t || 0)), P = m > 0 && m < Infinity ? A.slice(0, Math.ceil(A.length / 2)) : A; // the longest unseen half
   return P.length ? P[Math.floor(rnd() * P.length) % P.length] : null;
 }
 

@@ -3,7 +3,7 @@
 import { row as tenseRow, sentence, LADDER } from './verbs.js';
 import { NAME } from './diagnose.js';
 import { meanStep, prodStep } from './level.js';
-let CTX = null, RULES = null, WORDS = [];
+let CTX = null, RULES = null, WORDS = [], MORE = {};
 export const TENSE = { presente: 'present', imperfetto: 'imperfetto', passatoRemoto: 'passato remoto', futuro: 'future', condizionale: 'conditional', congPresente: 'present subjunctive', congImperfetto: 'imperfect subjunctive', imperativo: 'imperative' };
 const PERS = ['io', 'tu', 'lui / lei', 'noi', 'voi', 'loro'], IMP = ['tu', 'Lei', 'noi', 'voi', 'Loro'];
 export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -26,7 +26,7 @@ const tenseWhy = (v, t, i, irr, it) => irr ? {
 const pick = (a, r) => a[Math.floor(r() * a.length) % a.length];
 const lc = s => s.toLowerCase();
 export function buildCards(C, custom = []) {
-  CTX = C.context || null; RULES = C.rules || null; WORDS = C.words;
+  CTX = C.context || null; RULES = C.rules || null; WORDS = C.words; MORE = C.examples || {};
   const M = new Map(), add = (id, o) => M.set(id, { id, ...o, ...(o.solo && (o.kind === 'conj' || ((o.kind === 'aux' || o.kind === 'pp') && !o.irr)) ? { quiet: 1 } : {}) });
   for (const w of C.words) {
     const b = { w, level: w.level, rank: w.rank, ...(w.verb && CTX && !CTX.verbs[w.id] ? { solo: 1 } : {}) }, k = 'w:' + w.id + ':';
@@ -110,31 +110,39 @@ export function tableEx(w, T, blanks) {
 }
 const LET = 'a-zA-ZàèéìòùÀÈÉÌÒÙ';
 const hide = (s, f) => s.replace(new RegExp(`(^|[^${LET}])(${f})(?=[^${LET}]|$)`, 'gi'), '$1___'), has = (s, f) => hide(s, f) !== s;
-export function exercise(card, n = 0, rnd = Math.random, seen = {}, rec = null) {
+// Every example sentence a word has, its own first.
+export const examples = w => [w.ex, ...(MORE[w.id] || []).map(([it, en]) => ({ it, en }))];
+// since: verb sentences seen after this moment aren't used again. Word sentences rest longer: a week in all.
+const WORD_REST = 4 * 864e5;
+export function exercise(card, n = 0, rnd = Math.random, seen = {}, rec = null, since = 0) {
   const { w, kind } = card; let v = w?.verb, say;
-  if (kind === 'use') return whenEx(w, card.tense, sentence(CTX, w, card.tense, seen, rnd));
+  if (kind === 'use') return whenEx(w, card.tense, sentence(CTX, w, card.tense, seen, rnd, since) || sentence(CTX, w, card.tense, seen, rnd));
   // Words get harder as they get stronger: recognise, understand, recall, use in a simple sentence, then a harder one.
+  // A sentence is shown at most once a week, longest unseen first. A word that comes back sooner is asked on its own, without a sentence.
+  const E = w && (kind === 'mean' || kind === 'prod') ? examples(w) : null, key = i => `s:${w.id}:${i}`, at0 = i => seen[key(i)]?.t || 0, rested = i => !since || at0(i) < since - WORD_REST;
+  const xi = E ? E.map((_, j) => (n + (kind === 'prod' ? 1 : 0) + j) % E.length).filter(rested).sort((a, b) => at0(a) - at0(b))[0] : undefined, X = E?.[xi], wkey = X ? key(xi) : null;
   if (kind === 'mean') {
-    const base = { q: w.it, big: true, say: withArticle(w), ex: w.ex };
+    const base = { q: w.it, big: true, say: withArticle(w), ex: X, wkey };
     if (meanStep(rec) === 1) { // step 1: pick the meaning
       const P = WORDS.filter(x => x !== w && x.pos === w.pos && !x.en.some(e => w.en.includes(e)) && !w.syn?.includes(x.it) && !x.syn?.includes(w.it)), F = P.length >= 3 ? P : WORDS.filter(x => x !== w), o = new Set([w.en[0]]); for (let g = 0; o.size < 4 && g < 60; g++) o.add(pick(F, rnd).en[0]);
       return { ...base, mode: 'choice', ask: 'What does it mean?', opts: [...o].map(x => [x, rnd()]).sort((a, b) => a[1] - b[1]).map(x => x[0]), enOpts: true, answers: [w.en[0]], shown: withArticle(w), why: w.false || w.note || '', info: w.en.length > 1 ? `It can mean: ${w.en.join('; ')}.` : '', dx: { k: 'mean', w } };
     }
-    return { ...base, mode: 'reveal', ask: `What does ${w.it} mean here?`, q: w.ex.it, big: false, model: w.en.join('; '), shown: withArticle(w), extra: w.false || w.note };
+    if (!X) return { ...base, mode: 'reveal', ask: 'What does it mean?', model: w.en.join('; '), shown: withArticle(w), extra: w.false || w.note };
+    return { ...base, mode: 'reveal', ask: `What does ${w.it} mean here?`, q: X.it, big: false, model: w.en.join('; '), shown: withArticle(w), extra: w.false || w.note };
   }
   if (kind === 'prod') {
     const at = prodStep(rec), x2 = CTX?.words[w.id], why = w.false || w.note || '', info = `${withArticle(w)}: ${w.en.join('; ')}`, dx = { k: 'word', w };
-    if (at === 5 && rec.s >= 30 && n % 2 && !/["“”:]|[.?!] /.test(w.ex.it) && w.ex.it.split(' ').length > 3) return { ...grammarExercise({ id: 'x' }, { id: w.id, t: 'build', q: w.ex.en, a: [w.ex.it.replace(/[.!?]$/, '')], extra: [pick(WORDS.filter(x => x !== w && !w.ex.it.toLowerCase().includes(x.it)), rnd).it], why }, rnd), gkey: null, dx: null };
-    if (at === 5 && x2) return { mode: 'type', ask: 'Complete the harder sentence', q: x2.q, sub: x2.en, answers: [x2.f], alt: x2.f === w.it ? w.also || [] : [], say: x2.it, why, info, dx };
-    if (at >= 4 && has(w.ex.it, w.it)) return { mode: 'type', ask: 'Complete the sentence', q: hide(w.ex.it, w.it), sub: w.ex.en, answers: [w.it], alt: new RegExp(`'${w.it}`, 'i').test(w.ex.it) ? [] : w.also || [], say: w.ex.it, why, info, dx };
-    const inf = at >= 4 && !w.verb && [w.noun?.pl, w.noun?.fem, ...(w.adj?.f || [])].find(f => f && has(w.ex.it, f)); // the example uses the plural or the feminine
-    if (inf) return { mode: 'type', ask: 'Complete the sentence', q: hide(w.ex.it, inf), sub: w.ex.en, answers: [inf], siblings: [w.it, w.noun?.pl, ...(w.adj?.f || [])].filter(f => f && f !== inf), say: w.ex.it, why, info, dx };
-    if (at >= 4 && w.verb) { // the example uses some form of the verb: that form is the answer
-      const F = [...new Set([...Object.values(w.verb.conj).flat(), w.verb.pp, ...['a', 'i', 'e'].map(e => w.verb.pp.slice(0, -1) + e), w.verb.ger])].filter(Boolean), f = F.filter(f => has(w.ex.it, f)).sort((a, b) => b.length - a.length)[0];
-      if (f) return { mode: 'type', ask: `Complete the sentence with the right form of “${w.en[0]}”`, q: hide(w.ex.it, f), sub: w.ex.en, answers: [f], siblings: [w.it, ...F].filter(x => x !== f), say: w.ex.it, why, info, dx };
+    if (at === 5 && X && rec.s >= 30 && n % 2 && !/["“”:]|[.?!] /.test(X.it) && X.it.split(' ').length > 3) return { ...grammarExercise({ id: 'x' }, { id: w.id, t: 'build', q: X.en, a: [X.it.replace(/[.!?]$/, '')], extra: [pick(WORDS.filter(x => x !== w && !X.it.toLowerCase().includes(x.it)), rnd).it], why }, rnd), gkey: null, wkey, dx: null };
+    if (at === 5 && x2 && rested('x') && (!X || n % (E.length + 1) === 0)) return { wkey: key('x'), mode: 'type', ask: 'Complete the harder sentence', q: x2.q, sub: x2.en, answers: [x2.f], alt: x2.f === w.it ? w.also || [] : [], say: x2.it, why, info, dx };
+    if (at >= 4 && X && has(X.it, w.it)) return { wkey, mode: 'type', ask: 'Complete the sentence', q: hide(X.it, w.it), sub: X.en, answers: [w.it], alt: new RegExp(`'${w.it}`, 'i').test(X.it) ? [] : w.also || [], say: X.it, why, info, dx };
+    const inf = at >= 4 && X && !w.verb && [w.noun?.pl, w.noun?.fem, ...(w.adj?.f || [])].find(f => f && has(X.it, f)); // the example uses the plural or the feminine
+    if (inf) return { wkey, mode: 'type', ask: 'Complete the sentence', q: hide(X.it, inf), sub: X.en, answers: [inf], siblings: [w.it, w.noun?.pl, ...(w.adj?.f || [])].filter(f => f && f !== inf), say: X.it, why, info, dx };
+    if (at >= 4 && X && w.verb) { // the example uses some form of the verb: that form is the answer
+      const F = [...new Set([...Object.values(w.verb.conj).flat(), w.verb.pp, ...['a', 'i', 'e'].map(e => w.verb.pp.slice(0, -1) + e), w.verb.ger])].filter(Boolean), f = F.filter(f => has(X.it, f)).sort((a, b) => b.length - a.length)[0];
+      if (f) return { wkey, mode: 'type', ask: `Complete the sentence with the right form of “${w.en[0]}”`, q: hide(X.it, f), sub: X.en, answers: [f], siblings: [w.it, ...F].filter(x => x !== f), say: X.it, why, info, dx };
     }
     const a = w.noun ? [withArticle(w), ...(w.also || []), ...(w.syn || []), ...(w.noun.common ? ['la ' + w.it] : [])] : [w.it, ...(w.also || []), ...(w.syn || [])];
-    return { mode: 'type', ask: 'Say it in Italian', q: w.en.join('; '), en: true, sub: w.noun ? 'with the article' : '', answers: a, article: !!w.noun, say: a[0], ex: w.ex, why, dx };
+    return { mode: 'type', ask: 'Say it in Italian', q: w.en.join('; '), en: true, sub: w.noun ? 'with the article' : '', answers: a, article: !!w.noun, say: a[0], ex: X, wkey, why, dx };
   }
   if (kind === 'plural') {
     const d = w.noun, D = d.double, p = d.pat.find(x => x !== 'art-lo-gli');
@@ -159,14 +167,14 @@ export function exercise(card, n = 0, rnd = Math.random, seen = {}, rec = null) 
   if (kind === 'pre') { const [q, a] = w.adj.pre.ex[n % w.adj.pre.ex.length]; return { mode: 'type', ask: `Put ${w.it} before the noun`, q, sub: w.en[0], answers: [a], say: q.replace('___', a).replace("' ", "'"), why: w.adj.pre.rule }; }
   if (kind === 'aux') return { mode: 'choice', ask: 'Which auxiliary?', q: w.it, big: true, sub: w.en[0], opts: ['avere', 'essere', 'it depends'], answers: [v.aux === 'both' ? 'it depends' : v.aux], dx: { k: 'aux', w }, fast: 3, say: v.aux === 'essere' ? `sono ${v.pp}` : `ho ${v.pp}`, why: v.auxNote || (v.aux === 'essere' ? `${w.it} takes essere, so the participle agrees: sono ${v.pp}, siamo ${v.pp.slice(0, -1)}i.` : `${w.it} takes avere: ho ${v.pp}.`) };
   if (kind === 'pp') {
-    const c = n % 4 !== 3 && sentence(CTX, w, 'passatoProssimo', seen, rnd); if (c) return formEx(w, 'passatoProssimo', c);
+    const c = n % 4 !== 3 && sentence(CTX, w, 'passatoProssimo', seen, rnd, since); if (c) return formEx(w, 'passatoProssimo', c);
     const i = v.third ? [2, 5][n % 2] : [0, 2, 3, 1, 5, 4][n % 6], A = ['ho', 'hai', 'ha', 'abbiamo', 'avete', 'hanno'], S = ['sono', 'sei', 'è', 'siamo', 'siete', 'sono'], st = v.pp.slice(0, -1);
     const E = (i < 3 ? ['o', 'a'] : ['i', 'e']).map(e => `${S[i]} ${st}${e}`), answers = v.aux === 'essere' ? E : [`${A[i]} ${v.pp}`];
     return { mode: 'type', ask: 'Passato prossimo', q: w.it, big: true, sub: `${PERS[i]} · ${w.en[0]}`, answers, alt: [...(v.aux === 'both' ? E : []), ...(v.ppAlt || []).flatMap(p => answers.map(x => x.replace(st, p.slice(0, -1))))], say: answers[0], row: rowOf(w, 'passatoProssimo', i), dx: { k: 'verb', w, T: 'passatoProssimo', i }, why: (v.ppIrr ? `Irregular participle: ${v.pp}. ` : `Participle: ${v.pp}. `) + (v.auxNote || `It takes ${v.aux}.`) };
   }
   if (kind === 'prep') { const p = v.preps[card.i]; return { mode: 'type', ask: 'Which preposition?', q: p.gap, sub: p.gapEn, answers: [p.p], dx: { k: 'prep', w, p: p.p }, say: p.gap.replace('___', p.p), why: /\(/.test(p.en) ? p.en[0].toUpperCase() + p.en.slice(1) + '.' : `${w.it} ${p.p}: ${p.en}.` }; }
   if (kind === 'conj') {
-    const c = LADDER.includes(card.tense) && n % 4 !== 3 && sentence(CTX, w, card.tense, seen, rnd); if (c) return formEx(w, card.tense, c);
+    const c = LADDER.includes(card.tense) && n % 4 !== 3 && sentence(CTX, w, card.tense, seen, rnd, since); if (c) return formEx(w, card.tense, c);
     const t = card.tense, row = v.conj[t], imp = t === 'imperativo', irr = v.irr[t] || [], P = imp ? IMP : PERS;
     let pool = row.map((_, i) => i).filter(i => !(imp && i === 4) && (!v.third || i === 2 || i === 5)); const bad = pool.filter(i => irr.includes(i)); if (bad.length && n % 4 !== 3) pool = bad;
     const i = pool[n % pool.length], alt = v.alt?.[t]?.[i] || [], pre = t.startsWith('cong') ? (t === 'congPresente' ? 'che ' : 'se / che ') : '';
@@ -175,7 +183,7 @@ export function exercise(card, n = 0, rnd = Math.random, seen = {}, rec = null) 
   if (kind === 'phrase') { const p = card.p, s = n % 2 === 0; return { mode: 'speak', ask: s ? 'Say it aloud in Italian' : 'What would you say?', q: s ? p.en : p.sit, en: true, sub: p.reg, model: p.it, also: p.also, say: p.it, extra: p.note, gloss: s ? null : p.en }; }
   if (kind === 'custom') { const u = card.u; return n % 2 ? { mode: 'reveal', ask: 'What does it mean?', q: u.it, big: true, say: u.it, model: u.en, shown: u.it, extra: u.note } : { mode: 'type', ask: 'Say it in Italian', q: u.en, en: true, answers: u.it.split(';').map(s => s.trim()), say: u.it.split(';')[0], why: u.note || '' }; }
   if (kind === 'grammar') { // the least-used sentence of the topic, never the last one seen
-    const g = card.g, L = playable(g).map(e => ({ e, s: seen[g.id + '#' + e.id] || { n: 0, t: 0 } })), min = Math.min(...L.map(x => x.s.n)), pool = L.filter(x => x.s.n === min);
+    const g = card.g, L = playable(g).map(e => ({ e, s: seen[g.id + '#' + e.id] || { n: 0, t: 0 } })), min = Math.min(...L.map(x => x.s.n)), P = L.filter(x => x.s.n === min).sort((a, b) => (a.s.t || 0) - (b.s.t || 0)), pool = min ? P.slice(0, Math.ceil(P.length / 2)) : P; // the longest unseen half
     return grammarExercise(g, pick(pool, rnd).e, rnd);
   }
 }
