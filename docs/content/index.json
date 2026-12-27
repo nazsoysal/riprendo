@@ -72,5 +72,6 @@
   "parlato",
   "ordine-stile"
  ],
- "talks": "talks.json"
+ "talks": "talks.json",
+ "examples": "examples.json"
 }
