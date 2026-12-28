@@ -1,5 +1,5 @@
 // The inlay: fifteen tiles, one per minute, coloured by the kind of practice.
-export const KIND = { words: ['Words', '--petrol'], forms: ['Forms', '--saffron'], grammar: ['Grammar', '--aubergine'], talk: ['Conversation', '--rose'] };
+export const KIND = { words: ['Words', '--petrol'], forms: ['Forms', '--saffron'], grammar: ['Grammar', '--aubergine'], talk: ['Using it', '--rose'] };
 const shape = { words: r => [`<path d="M0 0H100A100 100 0 0 1 0 100Z"/>`, `<path d="M100 0V100H0A100 100 0 0 1 100 0Z"/>`, `<path d="M100 100H0A100 100 0 0 1 100 0Z"/>`, `<path d="M0 100V0A100 100 0 0 1 100 100Z"/>`][r], forms: r => [`<path d="M0 0H100A50 50 0 0 1 0 0Z M0 50H100A50 50 0 0 1 0 50Z"/>`, `<path d="M0 0V100A50 50 0 0 0 0 0Z M50 0V100A50 50 0 0 0 50 0Z"/>`][r % 2], grammar: r => [`<path d="M0 0L100 100H0Z"/>`, `<path d="M0 0H100V100Z"/>`, `<path d="M100 0V100H0Z"/>`, `<path d="M0 0H100L0 100Z"/>`][r], talk: () => `<circle cx="50" cy="50" r="50"/>` };
 export const swatch = k => `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" style="fill:var(${KIND[k][1]});display:block">${shape[k](0)}</svg>`;
 export function inlay(mins, doneMins = 0, seed = 1, n = 15) {

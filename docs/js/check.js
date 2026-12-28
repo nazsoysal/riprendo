@@ -52,5 +52,13 @@ export function grade(input, answers, { known = new Set(), siblings = new Set(),
   const near = best ? best.a : answers[0];
   return { kind: 'wrong', ok: false, answer: near, diff: best ? best.diff : null };
 }
+// A meaning typed in English. Each way a word can be put counts, with or without to, the or a note in brackets. Small typing slips pass, unless they make another word's meaning.
+const plain = s => strip(norm(s.replace(/\([^)]*\)/g, ' '))).replace(/-/g, ' ').replace(/^(to be|to|the|an?|it means) (?=.)/, '').replace(/ (something|someone|somebody|sth|sb)$/, '').replace(/\s+/g, ' ').trim();
+export const senses = en => [...new Set([].concat(en).flatMap(e => [e, ...e.replace(/\([^)]*\)/g, ' ').split(/[,;/]| or /)]).map(plain).filter(Boolean))];
+export function means(input, en, others = new Set()) {
+  const A = senses(en), U = senses(input || ''); if (!U.length) return { kind: 'empty', ok: false };
+  if (U.some(u => A.includes(u))) return { kind: 'exact', ok: true };
+  return U.some(u => !others.has(u) && A.some(a => a.length >= 5 && a[0] === u[0] && dist(a, u) <= (a.length >= 9 ? 2 : 1))) ? { kind: 'typo', ok: true } : { kind: 'wrong', ok: false };
+}
 // What rating to suggest. The learner can always pick another.
 export const suggest = (g, secs, fast = 5) => !g.ok ? (g.kind === 'article' ? 2 : 1) : g.kind === 'typo' || g.kind === 'accent' ? 3 : secs <= fast ? 4 : secs > fast * 5 ? 2 : 3;
