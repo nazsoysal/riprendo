@@ -29,3 +29,4 @@ Used only to check the data, not included in the app:
 - **[KELLY Italian list](https://ssharoff.github.io/kelly/)**, which has CEFR levels. Its licence (CC BY-NC-SA 2.0) bans commercial use and can't be mixed with ShareAlike data from Wiktionary. The CEFR levels here are therefore judgements, not from an official list.
 
 The combined word data is shared under CC BY-SA 4.0. Fonts (Bodoni 72, Avenir Next) come with iOS and are not bundled.
+- The 12 texts with missing verbs in `docs/content/texts.json` were written for this app by Claude.
