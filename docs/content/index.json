@@ -73,5 +73,6 @@
   "ordine-stile"
  ],
  "talks": "talks.json",
- "examples": "examples.json"
+ "examples": "examples.json",
+ "texts": "texts.json"
 }
