@@ -13,7 +13,7 @@ import { slips as findSlips, mark, unpack } from './slips.js';
 import * as N from './standing.js';
 import * as DP from './deeper.js';
 import * as DG from './diagnostic.js';
-export const VERSION = '0.11';
+export const VERSION = '0.11.1';
 const $ = s => document.querySelector(s), app = $('#app'), S = store.state, K = S.kv; let C, D, cards, known, busy = false, page = 'today';
 const kv = k => S.kv[k], today = (t = Date.now()) => { const d = new Date(t - 4 * 36e5); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }; // the day turns over at 4 am
 const secsGoal = () => (kv('minutes') || 15) * 60, pace = () => ({ ...PACE0, ...(kv('pace') || {}) }), day = () => { const d = kv('day'); return d?.date === today() ? d : { date: today(), used: { words: 0, forms: 0, grammar: 0, talk: 0 }, newUsed: 0, goal: secsGoal() }; };
@@ -506,13 +506,15 @@ async function boot() {
   if ('serviceWorker' in navigator && isSecureContext) {
     let had = !!navigator.serviceWorker.controller; const r = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => null);
     if (!r) { if (!had && navigator.onLine) toast("Riprendo couldn't be saved for offline use yet. It will try again next time.", null, null, 8000); return; }
-    const ready = w => toast('A new version is ready', 'Update', () => { had = true; w.postMessage('skip'); }, 0); if (r.waiting && had) ready(r.waiting);
-    const watch = w => { if (w) w.onstatechange = () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ready(w); }; };
+    // A new version installs itself. The switch waits for the Today page, so it never cuts off a session or a result.
+    let fresh = false; const swap = () => { if (fresh && !busy && page === 'today' && !app.querySelector('.run')) location.reload(); };
+    if (r.waiting && had) r.waiting.postMessage('skip');
+    const watch = w => { if (w) w.onstatechange = () => { if (w.state === 'redundant' && !fresh && had) toast("The new version couldn't be downloaded. It will try again next time you open Riprendo.", null, null, 9000); }; };
     r.onupdatefound = () => watch(r.installing); watch(r.installing); // the download may have started already
     // Browsers can put off looking for a new version, so ask on every launch and on coming back.
     let asked = 0; const ask = () => { if (Date.now() - asked > 6e4 && !document.hidden) { asked = Date.now(); r.update().catch(() => {}); } }; ask(); document.addEventListener('visibilitychange', ask);
-    navigator.serviceWorker.oncontrollerchange = () => { if (had) location.reload(); };
-    navigator.serviceWorker.onmessage = e => { if (e.data === 'content') toast('Words and lessons were updated', 'Load them', () => location.reload(), 0); };
+    navigator.serviceWorker.oncontrollerchange = () => { if (had && !fresh) { fresh = true; swap(); setInterval(swap, 1000); } had = true; };
+    navigator.serviceWorker.onmessage = e => { if (e.data === 'content' && !fresh) toast('Words and lessons were updated', 'Load them', () => location.reload(), 0); };
     navigator.serviceWorker.ready.then(x => x.active.postMessage('refresh'));
   }
 }
