@@ -19,7 +19,7 @@ Used only to check the data, not included in the app:
 ## Written for this app, not from a dataset
 - English meanings (short versions, checked against Wiktionary's), CEFR levels, topics, usage notes, false friends, confusable pairs, and which auxiliary and preposition each verb takes.
 - All 65 grammar topics with their 703 exercises, and all 463 phrases. They were written by Claude, an AI model, and no native speaker has reviewed them.
-- The 14 conversations and 18 story prompts in `docs/content/talks.json`. Written by Claude and not reviewed by a native speaker.
+- The 14 conversations, with their wrong replies and explanations, in `docs/content/talks.json`. Written by Claude and not reviewed by a native speaker.
 - Which other tenses also work in each verb sentence (`pipeline/curated/also.txt`). Judged by Claude, not a native speaker.
 - The rules and mix-up explanations in `docs/content/rules.json`. Also written by Claude and not reviewed by a native speaker.
 - 1,406 of the 1,855 practice sentences in `docs/content/context.json` (1,403 of 1,755 for verbs, 3 of 100 for words), marked `"src":"app"`. Written by Claude and not reviewed by a native speaker. The other 449 are from Tatoeba.
@@ -29,4 +29,4 @@ Used only to check the data, not included in the app:
 - **[KELLY Italian list](https://ssharoff.github.io/kelly/)**, which has CEFR levels. Its licence (CC BY-NC-SA 2.0) bans commercial use and can't be mixed with ShareAlike data from Wiktionary. The CEFR levels here are therefore judgements, not from an official list.
 
 The combined word data is shared under CC BY-SA 4.0. Fonts (Bodoni 72, Avenir Next) come with iOS and are not bundled.
-- The 12 texts with missing verbs in `docs/content/texts.json` were written for this app by Claude.
+- The 12 texts with missing verbs in `docs/content/texts.json` and the readings in `readings.json` were written for this app by Claude.
