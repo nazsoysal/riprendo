@@ -34,22 +34,22 @@ export function frontier(cards, log) {
 export const SPOT = 3, NEW_WORDS = 4;
 export const missedIds = log => new Set(log.filter(l => l.r === 1).map(l => l.id));
 // New words in the order they'll be offered: mostly your level, some from the one above, and now and then an easier one as a check.
-function lineUp(L, front) {
-  const own = L.filter(c => c.kind === 'custom'), W = L.filter(c => c.kind !== 'custom'), gap = c => LV[c.level] - front[c.kind], up = (a, b) => newOrder(a) - newOrder(b);
+function lineUp(L, front, want) { // your own cards and words you picked out of a reading go first
+  const mine = c => c.kind === 'custom' || (c.kind === 'mean' && !!want[c.w.id]), own = L.filter(mine), W = L.filter(c => !mine(c)), gap = c => LV[c.level] - front[c.kind], up = (a, b) => newOrder(a) - newOrder(b);
   const from = (k, d) => W.filter(c => c.kind === k && gap(c) >= d).sort(up), Q = { m: from('mean', 0), p: from('prod', 0), m1: from('mean', 1), p1: from('prod', 1), low: W.filter(c => gap(c) < 0).sort((a, b) => LV[b.level] - LV[a.level] || up(a, b)) };
   const out = new Set(own), turns = ['m', 'p', 'm', 'p1', 'p', 'm', 'p', 'low', 'm', 'm1', 'p', 'm', 'p', 'low'];
   for (let i = 0, dry = 0; dry < turns.length; i++) { const q = Q[turns[i % turns.length]]; while (q.length && out.has(q[0])) q.shift(); if (q.length) { out.add(q.shift()); dry = 0; } else dry++; }
   return [...out];
 }
 // front: from frontier(). worn(card): how often even the least-used sentence of a grammar topic has been shown.
-export function status(cards, recs, now, { secs = 900, pace = PACE0, lastDay = null, open = null, front = null, slipped = new Set(), worn = () => 0, today = {} } = {}) {
+export function status(cards, recs, now, { secs = 900, pace = PACE0, lastDay = null, open = null, front = null, slipped = new Set(), want = {}, worn = () => 0, today = {} } = {}) {
   const spot = [], easy = [], ahead = [], due = { words: [], forms: [], grammar: [], talk: [] }, fresh = { words: [], forms: [], grammar: [], talk: [] };
   for (const c of cards.values()) {
     const r = recs.get(c.id);
     if (c.quiet && !r) continue; // forms you only meet if you go looking for them
     if (!r || r.state === 0) {
       if (c.kind === 'prod' && !(recs.get(`w:${c.w.id}:mean`)?.state === 2) && !(front && LV[c.level] < front.mean)) continue; // recognise a word before recalling it
-      if (front && c.kind === 'mean' && recs.get(`w:${c.w.id}:prod`)?.state) continue; // you can already say it
+      if (front && c.kind === 'mean' && !want[c.w.id] && recs.get(`w:${c.w.id}:prod`)?.state) continue; // you can already say it
       if (c.cat === 'forms' && c.w && !c.w.verb && LV[c.level] >= 2 && !recs.get(`w:${c.w.id}:mean`)?.state) continue; // meet a harder word before its forms
       if (open && c.w?.verb && c.cat === 'forms' && !open.has(c.w.id)) { // new verb forms come one verb at a time
         // Verbs outside the ladder: just what can't be guessed, once you know the word.
@@ -57,13 +57,13 @@ export function status(cards, recs, now, { secs = 900, pace = PACE0, lastDay = n
       }
       fresh[c.cat].push(c);
     }
-    else if (front && front[c.kind] > LV[c.level] && (r.seeded || !slipped.has(c.id))) { if (r.due <= now) (r.seeded ? spot : easy).push({ c, r, p: recall(r, now) }); }
+    else if (front && front[c.kind] > LV[c.level] && !(c.kind === 'mean' && want[c.w.id]) && (r.seeded || !slipped.has(c.id))) { if (r.due <= now) (r.seeded ? spot : easy).push({ c, r, p: recall(r, now) }); }
     else if (r.due <= now) due[c.cat].push({ c, r, p: recall(r, now) });
     else if (now - r.last > DAY / 2) ahead.push({ c, r, p: recall(r, now) });
   }
   spot.sort((a, b) => LV[b.c.level] - LV[a.c.level] || newOrder(a.c) - newOrder(b.c)); easy.sort((a, b) => a.p - b.p); const few = (L, used = 0) => L.slice(0, Math.max(0, SPOT - used)), assumed = few(spot, today.spot), checks = [...assumed, ...few(easy, today.easy)]; due.words.push(...checks); // today: what earlier sittings already used up
   for (const k in due) { due[k].sort((a, b) => a.p - b.p); fresh[k].sort((a, b) => newOrder(a) - newOrder(b)); }
-  if (front) fresh.words = lineUp(fresh.words, front);
+  if (front) fresh.words = lineUp(fresh.words, front, want);
   // Reading ahead in grammar only helps with sentences you haven't just seen.
   for (const x of ahead) x.worn = x.c.kind === 'grammar' ? worn(x.c) : 0;
   for (let i = ahead.length; i--;) if (ahead[i].worn && now - ahead[i].r.last < 4 * DAY) ahead.splice(i, 1);

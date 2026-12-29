@@ -17,7 +17,7 @@ function both(a = {}, b = {}) {
   const out = {};
   if (a.verbs || b.verbs) { const V = out.verbs = structuredCopy(a.verbs || {}); for (const id in b.verbs || {}) { const v = V[id] ||= {}; for (const T in b.verbs[id]) { const x = b.verbs[id][T]; if (T === 'done') v.done = v.done || x; else if (!v[T] || (x.t || 0) > (v[T].t || 0)) v[T] = x; } } }
   if (a.hist || b.hist) out.hist = { ...b.hist, ...a.hist };
-  for (const k of ['fixed', 'chats', 'tells']) if (a[k] || b[k]) { out[k] = { ...a[k] }; for (const id in b[k] || {}) if (!out[k][id] || b[k][id].t > out[k][id].t) out[k][id] = b[k][id]; }
+  for (const k of ['fixed', 'chats', 'tells', 'texts', 'reads', 'want']) if (a[k] || b[k]) { out[k] = { ...a[k] }; for (const id in b[k] || {}) if (!out[k][id] || b[k][id].t > out[k][id].t) out[k][id] = b[k][id]; }
   if (a.best || b.best) out.best = Math.max(a.best || 0, b.best || 0);
   return out;
 }

@@ -28,5 +28,9 @@ export const KEEP = 30;
 export const note = (d, k, ok) => ({ ...d, [k]: [...(d?.[k] || []), ok ? 1 : 0].slice(-KEEP) });
 export function depth(log, d = {}) {
   const f = [], c = []; for (let i = log.length; i-- && (f.length < KEEP || c.length < KEEP);) { const l = log[i]; if (!l.r || !l.id) continue; if (/:use:/.test(l.id)) c.length < KEEP && c.push(l.r > 1); else if (/:c:|:pp$/.test(l.id)) f.length < KEEP && f.push(l.r > 1); }
-  return [['Making the form', f], ['Choosing the tense', c], ['In a connected text', d.text || []], ['Whole sentences aloud', d.say || []], ['In conversation', d.talk || []]].map(([name, L]) => ({ name, n: L.length, rate: L.length ? L.filter(Boolean).length / L.length : 0 }));
+  return [['Making the form', f], ['Choosing the tense', c], ['In a connected text', d.text || []], ['Whole sentences', d.say || []], ['In conversation', d.talk || []]].map(([name, L]) => ({ name, n: L.length, rate: L.length ? L.filter(Boolean).length / L.length : 0 }));
 }
+// ---- Reading ----
+// A reading and a text with missing verbs share one place in the day: whichever you had longer ago is next, a reading first.
+const last = had => Math.max(0, ...Object.values(had || {}).map(x => x.t || 0));
+export const readNext = (reads, texts) => last(reads) <= last(texts);

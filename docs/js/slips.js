@@ -5,7 +5,7 @@ const norm = s => String(s).toLowerCase().replace(/’/g, "'").replace(/[.!?]+$/
 // What the history keeps of a question. The word is stored by its id, so later corrections to the content still apply.
 export function pack(x, why) {
   if (x.mode !== 'type' || !x.q) return null; const o = { ask: x.ask, q: x.q, a: x.answers };
-  for (const k of ['sub', 'hint', 'en', 'big', 'alt', 'also', 'cue', 'strictArticle', 'article']) if (x[k] && !(Array.isArray(x[k]) && !x[k].length)) o[k] = x[k];
+  for (const k of ['sub', 'hint', 'en', 'big', 'alt', 'also', 'cue', 'strictArticle', 'article', 'whole']) if (x[k] && !(Array.isArray(x[k]) && !x[k].length)) o[k] = x[k];
   if (why || x.why) o.why = why || x.why; if (x.dx) { const { w, ...d } = x.dx; o.dx = w ? { ...d, id: w.id } : d; } return o;
 }
 export function unpack(o, words, was) {

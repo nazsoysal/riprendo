@@ -3,7 +3,8 @@
 import { row as tenseRow, sentence, LADDER } from './verbs.js';
 import { NAME } from './diagnose.js';
 import { meanStep, prodStep } from './level.js';
-let CTX = null, RULES = null, WORDS = [], MORE = {};
+import { senses } from './check.js';
+let CTX = null, RULES = null, WORDS = [], MORE = {}, SENSES = new Set();
 export const TENSE = { presente: 'present', imperfetto: 'imperfetto', passatoRemoto: 'passato remoto', futuro: 'future', condizionale: 'conditional', congPresente: 'present subjunctive', congImperfetto: 'imperfect subjunctive', imperativo: 'imperative' };
 const PERS = ['io', 'tu', 'lui / lei', 'noi', 'voi', 'loro'], IMP = ['tu', 'Lei', 'noi', 'voi', 'Loro'];
 export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -26,7 +27,7 @@ const tenseWhy = (v, t, i, irr, it) => irr ? {
 const pick = (a, r) => a[Math.floor(r() * a.length) % a.length];
 const lc = s => s.toLowerCase();
 export function buildCards(C, custom = []) {
-  CTX = C.context || null; RULES = C.rules || null; WORDS = C.words; MORE = C.examples || {};
+  CTX = C.context || null; RULES = C.rules || null; WORDS = C.words; SENSES = new Set(C.words.flatMap(w => senses(w.en))); MORE = C.examples || {};
   const M = new Map(), add = (id, o) => M.set(id, { id, ...o, ...(o.solo && (o.kind === 'conj' || ((o.kind === 'aux' || o.kind === 'pp') && !o.irr)) ? { quiet: 1 } : {}) });
   for (const w of C.words) {
     const b = { w, level: w.level, rank: w.rank, ...(w.verb && CTX && !CTX.verbs[w.id] ? { solo: 1 } : {}) }, k = 'w:' + w.id + ':';
@@ -127,8 +128,8 @@ export function exercise(card, n = 0, rnd = Math.random, seen = {}, rec = null, 
       const P = WORDS.filter(x => x !== w && x.pos === w.pos && !x.en.some(e => w.en.includes(e)) && !w.syn?.includes(x.it) && !x.syn?.includes(w.it)), F = P.length >= 3 ? P : WORDS.filter(x => x !== w), o = new Set([w.en[0]]); for (let g = 0; o.size < 4 && g < 60; g++) o.add(pick(F, rnd).en[0]);
       return { ...base, mode: 'choice', ask: 'What does it mean?', opts: [...o].map(x => [x, rnd()]).sort((a, b) => a[1] - b[1]).map(x => x[0]), enOpts: true, answers: [w.en[0]], shown: withArticle(w), why: w.false || w.note || '', info: w.en.length > 1 ? `It can mean: ${w.en.join('; ')}.` : '', dx: { k: 'mean', w } };
     }
-    if (!X) return { ...base, mode: 'reveal', ask: 'What does it mean?', model: w.en.join('; '), shown: withArticle(w), extra: w.false || w.note };
-    return { ...base, mode: 'reveal', ask: `What does ${w.it} mean here?`, q: X.it, big: false, model: w.en.join('; '), shown: withArticle(w), extra: w.false || w.note };
+    const m = { ...base, mode: 'mean', means: w.en, others: SENSES, shown: withArticle(w), why: w.false || w.note || '' }; // then type it, on its own or in a sentence
+    return X ? { ...m, ask: `What does “${w.it}” mean here?`, q: X.it, big: false } : { ...m, ask: 'What does it mean?' };
   }
   if (kind === 'prod') {
     const at = prodStep(rec), x2 = CTX?.words[w.id], why = w.false || w.note || '', info = `${withArticle(w)}: ${w.en.join('; ')}`, dx = { k: 'word', w };
@@ -180,8 +181,8 @@ export function exercise(card, n = 0, rnd = Math.random, seen = {}, rec = null, 
     const i = pool[n % pool.length], alt = v.alt?.[t]?.[i] || [], pre = t.startsWith('cong') ? (t === 'congPresente' ? 'che ' : 'se / che ') : '';
     return { mode: 'type', ask: TENSE[t][0].toUpperCase() + TENSE[t].slice(1), q: w.it, big: true, sub: `${pre}${P[i]} · ${w.en[0]}`, answers: [row[i], ...alt], siblings: Object.values(v.conj).flat().filter(x => x && x !== row[i]), say: row[i], why: tenseWhy(v, t, i, irr.includes(i), w.it), row: { P: P.slice(0, row.length), row, irr, i, T: t, w }, dx: { k: 'verb', w, T: t, i } };
   }
-  if (kind === 'phrase') { const p = card.p, s = n % 2 === 0; return { mode: 'speak', ask: s ? 'Say it aloud in Italian' : 'What would you say?', q: s ? p.en : p.sit, en: true, sub: p.reg, model: p.it, also: p.also, say: p.it, extra: p.note, gloss: s ? null : p.en }; }
-  if (kind === 'custom') { const u = card.u; return n % 2 ? { mode: 'reveal', ask: 'What does it mean?', q: u.it, big: true, say: u.it, model: u.en, shown: u.it, extra: u.note } : { mode: 'type', ask: 'Say it in Italian', q: u.en, en: true, answers: u.it.split(';').map(s => s.trim()), say: u.it.split(';')[0], why: u.note || '' }; }
+  if (kind === 'phrase') { const p = card.p; return { mode: 'type', whole: true, ask: 'What would you say?', q: p.en, en: true, sub: `${p.sit || ''}${p.reg && p.reg !== 'neutral' ? ` (${p.reg})` : ''}`.trim(), answers: [p.it], alt: p.also || [], say: p.it, why: p.note || '', dx: { k: 'sentence' } }; }
+  if (kind === 'custom') { const u = card.u; return n % 2 ? { mode: 'mean', ask: 'What does it mean?', q: u.it, big: true, say: u.it, means: [u.en], shown: u.it, why: u.note || '' } : { mode: 'type', ask: 'Say it in Italian', q: u.en, en: true, answers: u.it.split(';').map(s => s.trim()), say: u.it.split(';')[0], why: u.note || '' }; }
   if (kind === 'grammar') { // the least-used sentence of the topic, never the last one seen
     const g = card.g, L = playable(g).map(e => ({ e, s: seen[g.id + '#' + e.id] || { n: 0, t: 0 } })), min = Math.min(...L.map(x => x.s.n)), P = L.filter(x => x.s.n === min).sort((a, b) => (a.s.t || 0) - (b.s.t || 0)), pool = min ? P.slice(0, Math.ceil(P.length / 2)) : P; // the longest unseen half
     return grammarExercise(g, pick(pool, rnd).e, rnd);
