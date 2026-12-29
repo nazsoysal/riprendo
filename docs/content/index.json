@@ -74,5 +74,6 @@
  ],
  "talks": "talks.json",
  "examples": "examples.json",
- "texts": "texts.json"
+ "texts": "texts.json",
+ "readings": "readings.json"
 }
